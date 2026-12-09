@@ -1,0 +1,55 @@
+import { describe, expect, test } from "vitest";
+import type { Piece } from "../types";
+import { isInteresting, pickBest, score } from "./interestingness";
+
+const long =
+  "This is a comfortably long and substantive extract that clears the minimum length bar for an interesting piece, with several clauses and real detail.";
+
+function make(id: string, genre: string, title: string, extract = long): Piece {
+  return {
+    id,
+    genre,
+    lang: "en",
+    title,
+    text: extract,
+    sourceName: "Wikipedia",
+    sourceUrl: "https://en.wikipedia.org/wiki/" + title,
+    sourceExtract: extract,
+  };
+}
+
+describe("isInteresting", () => {
+  test("rejects an empty extract", () => {
+    expect(isInteresting(make("1", "Popular", "Stub", ""))).toBe(false);
+  });
+  test("rejects a too-short extract", () => {
+    expect(isInteresting(make("2", "Popular", "Tiny", "Just a few words."))).toBe(false);
+  });
+  test("rejects list / disambiguation titles", () => {
+    expect(isInteresting(make("3", "Popular", "List of rivers"))).toBe(false);
+    expect(isInteresting(make("4", "Popular", "Mercury (disambiguation)"))).toBe(false);
+  });
+  test("accepts a healthy piece", () => {
+    expect(isInteresting(make("5", "History", "Rome"))).toBe(true);
+  });
+});
+
+describe("score / pickBest", () => {
+  const pA = make("a", "Topic", "Cats");
+  const pB = make("b", "Topic", "Rome");
+
+  test("an interest match raises the score", () => {
+    expect(score(pB, ["Rome"])).toBeGreaterThan(score(pA, ["Rome"]));
+  });
+  test("with no interests, equal-genre pieces score equally", () => {
+    expect(score(pB, [])).toBe(score(pA, []));
+  });
+  test("weighted pickBest prefers the interest match", () => {
+    const best = pickBest([pA, pB], { seen: [], interests: ["Rome"], weight: true });
+    expect(best?.id).toBe("b");
+  });
+  test("returns undefined when every candidate is already seen", () => {
+    const best = pickBest([pA, pB], { seen: ["a", "b"], interests: [], weight: false });
+    expect(best).toBeUndefined();
+  });
+});
