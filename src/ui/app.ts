@@ -24,6 +24,7 @@ export async function mountApp(root: HTMLElement, deps: AppDeps): Promise<void> 
     ...deps.store.getJSON<Partial<Settings>>(K.settings, {}),
   };
   let current: Piece | null = null;
+  let exploreQueue: Piece[] = [];
   let showSettings = false;
   let error = false;
 
@@ -42,6 +43,7 @@ export async function mountApp(root: HTMLElement, deps: AppDeps): Promise<void> 
   }
 
   async function load(fn: () => Promise<Piece>): Promise<void> {
+    exploreQueue = [];
     try {
       current = await fn();
       error = false;
@@ -57,7 +59,13 @@ export async function mountApp(root: HTMLElement, deps: AppDeps): Promise<void> 
     if (!action) return;
     switch (action) {
       case "another":
-        void load(() => deps.engine.another(settings));
+        if (exploreQueue.length) {
+          current = exploreQueue.shift()!;
+          error = false;
+          render();
+        } else {
+          void load(() => deps.engine.another(settings));
+        }
         break;
       case "star":
         if (current && !settings.interests.includes(current.genre)) {
@@ -110,6 +118,7 @@ export async function mountApp(root: HTMLElement, deps: AppDeps): Promise<void> 
           const results = await deps.explore!(topic, settings);
           if (results.length) {
             current = results[0];
+            exploreQueue = results.slice(1);
             error = false;
           }
         } catch {

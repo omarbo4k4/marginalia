@@ -92,6 +92,19 @@ describe("Engine", () => {
     expect(d.id).toBe("Z");
   });
 
+  test("daily is language-aware on the same day (does not reuse the other language)", async () => {
+    const now = () => new Date("2026-12-09T08:00:00Z");
+    const fetchFeatured = async (lang: "en" | "ar") => [
+      { ...p(lang + ":A"), lang },
+      { ...p(lang + ":B"), lang },
+    ];
+    const engine = new Engine({ store: localStorageStore(), fetchFeatured, now, rng: () => 0 });
+    const en = await engine.daily({ ...settings, lang: "en" });
+    expect(en.lang).toBe("en");
+    const ar = await engine.daily({ ...settings, lang: "ar" });
+    expect(ar.lang).toBe("ar");
+  });
+
   test("throws NoContentError when the fetch fails and the pool is empty", async () => {
     const { engine } = engineWith({
       fetchFeatured: async () => {

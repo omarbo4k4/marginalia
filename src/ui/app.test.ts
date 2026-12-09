@@ -56,6 +56,22 @@ describe("mountApp", () => {
     expect(saved.interests).toContain("History");
   });
 
+  test("Explore results are shown one after another before returning to the feed", async () => {
+    const root = document.createElement("div");
+    const results = [piece("topic-1", "Topic", "en"), piece("topic-2", "Topic", "en")];
+    const exploreFn = async () => results;
+    await mountApp(root, { engine: fakeEngine(), store: localStorageStore(), explore: exploreFn });
+    (root.querySelector('[data-action="explore-toggle"]') as HTMLElement).click();
+    const input = root.querySelector("#explore-input") as HTMLInputElement;
+    input.value = "octopus";
+    input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    await settle();
+    expect(root.querySelector(".fact")!.textContent).toContain("topic-1");
+    (root.querySelector('[data-action="another"]') as HTMLElement).click();
+    await settle();
+    expect(root.querySelector(".fact")!.textContent).toContain("topic-2");
+  });
+
   test("switching to Arabic sets dir=rtl on the card root", async () => {
     const root = document.createElement("div");
     await mountApp(root, { engine: fakeEngine(), store: localStorageStore() });
