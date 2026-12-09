@@ -22,6 +22,12 @@ export function buildCard(
 ): string {
   const starred = settings.interests.includes(piece.genre);
   const starFill = starred ? "#9E2B25" : "none";
+  // Underline only the opening sentence — the "marked" hook — so a long story
+  // doesn't get a full-paragraph underline.
+  const m = piece.text.match(/^([\s\S]*?[.!?؟])(\s+)([\s\S]*)$/);
+  const head = m ? m[1] : piece.text;
+  const rest = m ? m[3] : "";
+  const factHtml = `<span class="mk">${esc(head)}${UNDERLINE}</span>${rest ? " " + esc(rest) : ""}`;
   return `
   <div class="page main" dir="${dir(settings.lang)}">
     <div class="rail">
@@ -30,11 +36,16 @@ export function buildCard(
     </div>
     <div class="body">
       <div class="masthead">
-        <div class="wordmark"><span class="wm-text">Marginalia</span></div>
-        <div class="date">${esc(formatDate(now, settings.lang))}</div>
+        <div class="mh-drag" data-tauri-drag-region>
+          <div class="wordmark"><span class="wm-text">Marginalia</span></div>
+          <div class="date">${esc(formatDate(now, settings.lang))}</div>
+        </div>
+        <span class="winclose" data-action="close" title="${esc(s.close)}" role="button">×</span>
       </div>
-      <p class="greeting">${esc(s.greeting)}</p>
-      <p class="fact"><span class="mk">${esc(piece.text)}${UNDERLINE}</span></p>
+      <div class="scroll">
+        <p class="greeting">${esc(s.greeting)}</p>
+        <p class="fact">${factHtml}</p>
+      </div>
       <div class="foot">
         <div class="source">
           <span class="dagger">†</span>

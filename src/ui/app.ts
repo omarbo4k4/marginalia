@@ -31,6 +31,8 @@ export async function mountApp(root: HTMLElement, deps: AppDeps): Promise<void> 
 
   const persist = () => deps.store.setJSON(K.settings, settings);
   const dayKey = () => now().toISOString().slice(0, 10);
+  const inTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
+  if (inTauri) root.classList.add("tauri");
 
   function render(): void {
     const s = t(settings.lang);
@@ -99,6 +101,14 @@ export async function mountApp(root: HTMLElement, deps: AppDeps): Promise<void> 
       case "settings":
         showSettings = !showSettings;
         render();
+        break;
+      case "close":
+        if (inTauri) {
+          void (async () => {
+            const { getCurrentWindow } = await import("@tauri-apps/api/window");
+            await getCurrentWindow().close();
+          })();
+        }
         break;
       case "lang-en":
       case "lang-ar": {
