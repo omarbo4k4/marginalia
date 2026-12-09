@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Marginalia — look & feel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Amiri:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --desk:#2E2A22;
+    --desk-lo:#201d17;
+    --paper:#E7E1D0;
+    --paper-edge:#d8d1bc;
+    --ink:#1B1813;
+    --ink-soft:#4a4335;
+    --faint:#B9B09A;
+    --rule:#cbc2ab;
+    --red:#9E2B25;
+    --blue:#294B6A;
+    --verify:#3f6b4a;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;height:100%;}
+  body{
+    font-family:"IBM Plex Sans",system-ui,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(1100px 620px at 32% -12%, rgba(245,228,190,.16), transparent 60%),
+      radial-gradient(900px 700px at 120% 120%, rgba(0,0,0,.45), transparent 55%),
+      linear-gradient(160deg,var(--desk),var(--desk-lo));
+    min-height:100%;
+    padding:54px 40px 70px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .stage{
+    max-width:1120px;margin:0 auto;
+    display:flex;gap:42px;align-items:flex-start;justify-content:center;
+    flex-wrap:wrap;
+  }
+  .col-side{display:flex;flex-direction:column;gap:38px;max-width:360px;}
+  .frame-label{
+    font-size:11.5px;letter-spacing:.14em;color:#b7ac92;
+    margin:14px 2px 0;font-weight:500;
+  }
+
+  /* ---- the widget page ---- */
+  .page{
+    position:relative;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.35), rgba(255,255,255,0) 120px),
+      linear-gradient(var(--paper),var(--paper));
+    border:1px solid var(--paper-edge);
+    border-radius:3px;
+    box-shadow:
+      20px 30px 55px rgba(0,0,0,.5),
+      2px 3px 0 rgba(0,0,0,.08);
+    display:grid;
+    grid-template-columns:52px 1fr;
+  }
+  .page.main{width:452px;}
+  .page.small{width:352px;}
+
+  /* margin rail */
+  .rail{
+    position:relative;
+    border-right:1.5px solid var(--rule);
+    padding:20px 0;
+  }
+  .page.rtl .rail{border-right:none;border-left:1.5px solid var(--rule);}
+  .mark{display:block;margin:2px auto 0;}
+  .genre{
+    writing-mode:vertical-rl;text-orientation:mixed;
+    margin:18px auto 0;
+    font-size:11px;letter-spacing:.2em;color:var(--ink-soft);
+    font-weight:500;
+  }
+  .page.rtl .rail .genre{writing-mode:vertical-rl;transform:rotate(180deg);}
+
+  /* body of the page */
+  .body{padding:22px 26px 18px;}
+  .page.rtl .body{direction:rtl;text-align:right;}
+  .masthead{
+    display:flex;align-items:baseline;justify-content:space-between;
+    margin-bottom:18px;
+  }
+  .wordmark{
+    font-family:"Fraunces",serif;font-weight:500;font-size:17px;
+    letter-spacing:.01em;display:flex;align-items:center;gap:7px;
+  }
+  .wordmark svg{flex:none;}
+  .date{font-size:11.5px;color:var(--ink-soft);white-space:nowrap;}
+  .greeting{
+    font-size:12px;color:var(--ink-soft);margin:0 0 9px;
+    font-style:italic;font-family:"Fraunces",serif;
+  }
+  .fact{
+    font-family:"Fraunces",serif;font-weight:400;
+    font-size:20px;line-height:1.52;letter-spacing:.004em;
+    margin:0;color:var(--ink);
+  }
+  .page.rtl .fact{font-family:"Amiri",serif;font-size:23px;line-height:1.7;}
+  .page.rtl .greeting,.page.rtl .date,.page.rtl .wordmark{font-family:"IBM Plex Sans Arabic",sans-serif;}
+  .page.rtl .wordmark .wm-text{font-family:"Fraunces",serif;}
+
+  /* hand underline */
+  .mk{position:relative;white-space:nowrap;}
+  .mk svg{
+    position:absolute;left:-3px;right:-3px;bottom:-9px;width:calc(100% + 6px);height:13px;
+    overflow:visible;pointer-events:none;
+  }
+  .mk path{
+    fill:none;stroke:var(--red);stroke-width:2.4;stroke-linecap:round;
+    stroke-dasharray:240;stroke-dashoffset:240;
+    animation:draw .72s cubic-bezier(.22,.7,.3,1) .35s forwards;
+  }
+  @keyframes draw{to{stroke-dashoffset:0;}}
+  @media (prefers-reduced-motion:reduce){.mk path{animation:none;stroke-dashoffset:0;}}
+
+  /* footnote / source */
+  .foot{margin-top:22px;padding-top:13px;border-top:1px solid var(--rule);}
+  .source{display:flex;align-items:center;gap:8px;font-size:12.5px;flex-wrap:wrap;}
+  .dagger{color:var(--red);font-family:"Fraunces",serif;font-size:14px;}
+  .source a{color:var(--blue);text-decoration:none;border-bottom:1px solid rgba(41,75,106,.4);font-weight:500;}
+  .verify{
+    display:inline-flex;align-items:center;gap:4px;
+    font-size:11px;color:var(--verify);margin-left:2px;
+  }
+  .page.rtl .verify{margin-left:0;margin-right:2px;}
+
+  /* actions */
+  .actions{
+    display:flex;align-items:center;gap:16px;margin-top:18px;flex-wrap:wrap;
+  }
+  .btn{
+    font:inherit;font-size:12.5px;color:var(--ink);background:none;border:none;
+    padding:0;cursor:pointer;display:inline-flex;align-items:center;gap:6px;
+  }
+  .btn:hover{color:var(--red);}
+  .star{cursor:pointer;line-height:0;}
+  .star svg{display:block;transition:transform .18s ease;}
+  .star:hover svg{transform:scale(1.12) rotate(-6deg);}
+  .spacer{flex:1;}
+  .lang{
+    font-size:11.5px;color:var(--ink-soft);border:1px solid var(--rule);
+    border-radius:20px;overflow:hidden;display:inline-flex;
+  }
+  .lang span{padding:3px 9px;cursor:pointer;}
+  .lang .on{background:var(--ink);color:var(--paper);}
+  .gear{cursor:pointer;color:var(--ink-soft);line-height:0;}
+  .gear:hover{color:var(--red);}
+
+  /* explore inline */
+  .explore{margin-top:14px;display:none;}
+  .explore.open{display:block;}
+  .explore input{
+    width:100%;font:inherit;font-size:13px;color:var(--ink);
+    background:rgba(255,255,255,.4);border:1px solid var(--rule);
+    border-radius:3px;padding:8px 11px;
+  }
+  .explore input::placeholder{color:#9a927d;font-style:italic;}
+  .explore .hint{font-size:11px;color:var(--ink-soft);margin:6px 2px 0;}
+
+  /* settings card */
+  .set-body{padding:22px 24px 24px;}
+  .set-title{font-family:"Fraunces",serif;font-size:16px;margin:0 0 4px;font-weight:500;}
+  .set-sub{font-size:11.5px;color:var(--ink-soft);margin:0 0 18px;}
+  .row{padding:14px 0;border-top:1px solid var(--rule);}
+  .row:first-of-type{border-top:none;}
+  .row-head{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+  .row-head .lbl{font-size:13.5px;font-weight:500;}
+  .row .desc{font-size:11.5px;color:var(--ink-soft);margin-top:4px;line-height:1.45;max-width:230px;}
+  .seg{border:1px solid var(--rule);border-radius:20px;overflow:hidden;display:inline-flex;font-size:11.5px;}
+  .seg span{padding:4px 11px;cursor:pointer;color:var(--ink-soft);}
+  .seg .on{background:var(--ink);color:var(--paper);}
+  .toggle{
+    width:38px;height:22px;border-radius:20px;background:var(--rule);
+    position:relative;cursor:pointer;flex:none;transition:background .2s;
+  }
+  .toggle::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--paper);box-shadow:0 1px 2px rgba(0,0,0,.3);transition:left .2s;}
+  .toggle.on{background:var(--red);}
+  .toggle.on::after{left:18px;}
+  .connect{font-size:11.5px;color:var(--blue);border:1px solid rgba(41,75,106,.4);border-radius:3px;padding:3px 10px;cursor:pointer;background:none;}
+  .ai-opts{display:flex;gap:8px;margin-top:9px;}
+  .pill{font-size:10.5px;color:var(--ink-soft);border:1px dashed var(--rule);border-radius:20px;padding:3px 9px;}
+
+  @media (max-width:980px){
+    .stage{flex-direction:column;align-items:center;}
+    .col-side{max-width:452px;width:100%;}
+    .page.small{width:100%;}
+  }
+</style>
+</head>
+<body>
+  <div class="stage">
+
+    <!-- ============ MAIN DAILY CARD (EN) ============ -->
+    <div>
+      <div class="page main" id="enCard">
+        <div class="rail">
+          <!-- marginalia asterisk mark -->
+          <svg class="mark" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+            <g stroke="#9E2B25" stroke-width="1.7" stroke-linecap="round">
+              <line x1="9" y1="2" x2="9" y2="16"/>
+              <line x1="2.7" y1="5.5" x2="15.3" y2="12.5"/>
+              <line x1="15.3" y1="5.5" x2="2.7" y2="12.5"/>
+            </g>
+          </svg>
+          <div class="genre" id="enGenre">Food &amp; History</div>
+        </div>
+
+        <div class="body">
+          <div class="masthead">
+            <div class="wordmark">
+              <svg width="13" height="13" viewBox="0 0 18 18" aria-hidden="true"><g stroke="#9E2B25" stroke-width="1.7" stroke-linecap="round"><line x1="9" y1="2" x2="9" y2="16"/><line x1="2.7" y1="5.5" x2="15.3" y2="12.5"/><line x1="15.3" y1="5.5" x2="2.7" y2="12.5"/></g></svg>
+              <span class="wm-text">Marginalia</span>
+            </div>
+            <div class="date">Tuesday, 9 December</div>
+          </div>
+
+          <p class="greeting">Good morning — one thing worth knowing today.</p>
+
+          <p class="fact" id="enFact"></p>
+
+          <div class="foot">
+            <div class="source">
+              <span class="dagger">†</span>
+              <span>Source: <a href="#" id="enSrc">Smithsonian Magazine</a></span>
+              <span class="verify">
+                <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.3 L5 8.6 L9.6 3.4" fill="none" stroke="#3f6b4a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                checked against the source
+              </span>
+            </div>
+          </div>
+
+          <div class="explore" id="enExplore">
+            <input type="text" placeholder="Tell me something interesting about…  e.g. the Ottoman Empire" />
+            <div class="hint">Finds real, cited pieces on a topic you choose — only when you ask.</div>
+          </div>
+
+          <div class="actions">
+            <span class="star" id="enStar" title="Add to my interests" role="button">
+              <svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.3l6.1-.7z" fill="none" stroke="#9E2B25" stroke-width="1.5" stroke-linejoin="round"/></svg>
+            </span>
+            <button class="btn" id="enAnother">
+              <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h10l4 4v10H5z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M15 5v4h4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+              Another
+            </button>
+            <button class="btn" id="enExploreBtn">
+              <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><line x1="15.5" y1="15.5" x2="20" y2="20" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              Explore a topic
+            </button>
+            <span class="spacer"></span>
+            <span class="lang"><span class="on">EN</span><span>ع</span></span>
+            <span class="gear" title="Settings">
+              <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 2.5v3M12 18.5v3M21.5 12h-3M5.5 12h-3M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1M18.4 18.4l-2.1-2.1M7.7 7.7 5.6 5.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </span>
+          </div>
+        </div>
+      </div>
+      <div class="frame-label">The daily card — a new one each morning, or on demand</div>
+    </div>
+
+    <!-- ============ SIDE COLUMN: ARABIC + SETTINGS ============ -->
+    <div class="col-side">
+
+      <!-- Arabic card -->
+      <div>
+        <div class="page small rtl">
+          <div class="rail">
+            <svg class="mark" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><g stroke="#9E2B25" stroke-width="1.7" stroke-linecap="round"><line x1="9" y1="2" x2="9" y2="16"/><line x1="2.7" y1="5.5" x2="15.3" y2="12.5"/><line x1="15.3" y1="5.5" x2="2.7" y2="12.5"/></g></svg>
+            <div class="genre">طبيعة</div>
+          </div>
+          <div class="body">
+            <div class="masthead">
+              <div class="wordmark"><span class="wm-text">Marginalia</span></div>
+              <div class="date">الثلاثاء ٩ ديسمبر</div>
+            </div>
+            <p class="greeting">صباح الخير — معلومة واحدة تستحق أن تُعرف اليوم.</p>
+            <p class="fact">
+              للأخطبوط <span class="mk">ثلاثة قلوب<svg viewBox="0 0 200 13" preserveAspectRatio="none"><path d="M3 8 C40 2, 80 12, 120 6 S185 4, 197 7"/></svg></span> ودمٌ أزرق اللون؛ قلبان يضخّان الدم إلى الخياشيم، وقلبٌ واحد يغذّي بقيّة الجسم.
+            </p>
+            <div class="foot">
+              <div class="source">
+                <span class="dagger">†</span>
+                <span>المصدر: <a href="#">ويكيبيديا العربية</a></span>
+                <span class="verify"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.3 L5 8.6 L9.6 3.4" fill="none" stroke="#3f6b4a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg> جرى التحقق من المصدر</span>
+              </div>
+            </div>
+            <div class="actions">
+              <span class="star"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.3l6.1-.7z" fill="none" stroke="#9E2B25" stroke-width="1.5" stroke-linejoin="round"/></svg></span>
+              <button class="btn">التالي</button>
+              <button class="btn">استكشف موضوعًا</button>
+              <span class="spacer"></span>
+              <span class="lang"><span>EN</span><span class="on">ع</span></span>
+            </div>
+          </div>
+        </div>
+        <div class="frame-label">العربية — نفس الفكرة، بخطّ عربي وتخطيط من اليمين لليسار</div>
+      </div>
+
+      <!-- Settings card -->
+      <div>
+        <div class="page small">
+          <div class="rail" style="padding-top:22px;">
+            <svg class="mark" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="#9E2B25" stroke-width="1.7"/><path d="M12 3v3M12 18v3M21 12h-3M6 12H3M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1M18.4 18.4l-2.1-2.1M7.7 7.7 5.6 5.6" stroke="#9E2B25" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </div>
+          <div class="set-body">
+            <h3 class="set-title">Settings</h3>
+            <p class="set-sub">Yours, kept on this laptop only.</p>
+
+            <div class="row">
+              <div class="row-head">
+                <span class="lbl">Language</span>
+                <span class="seg"><span class="on">English</span><span>العربية</span></span>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="row-head">
+                <span class="lbl">Learn from what I like</span>
+                <span class="toggle on" id="tLearn"></span>
+              </div>
+              <p class="desc">Leans toward the genres you star. Turn off any time for a pure surprise.</p>
+            </div>
+
+            <div class="row">
+              <div class="row-head">
+                <span class="lbl">AI mode — search the whole web</span>
+                <button class="connect">Connect</button>
+              </div>
+              <p class="desc">Off. Free sources only. Connect your own Claude to let it search wider — always cited, never invented.</p>
+              <div class="ai-opts"><span class="pill">Use the Claude app</span><span class="pill">Paste an API key</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="frame-label">Settings — interests, language, and optional AI</div>
+      </div>
+
+    </div>
+  </div>
+
+<script>
+  const underline = '<svg viewBox="0 0 200 13" preserveAspectRatio="none"><path d="M3 8 C40 2, 80 12, 120 6 S185 4, 197 7"/></svg>';
+  const facts = [
+    { genre:"Food &amp; History",
+      before:"Archaeologists opening Egyptian tombs have found pots of honey left as offerings — thousands of years old, and ",
+      mark:"still perfectly edible",
+      after:". Its chemistry simply refuses to spoil.",
+      src:"Smithsonian Magazine" },
+    { genre:"Animals",
+      before:"A wombat is the only known animal that produces ",
+      mark:"cube-shaped droppings",
+      after:" — shaped inside the gut by intestinal walls of uneven stiffness.",
+      src:"Soft Matter (2021)" },
+    { genre:"History",
+      before:"The Eiffel Tower was meant to be torn down after 20 years. It survived because it turned out to be ",
+      mark:"a perfect radio antenna",
+      after:" the army could not do without.",
+      src:"Encyclopædia Britannica" },
+  ];
+  let i = 0;
+  const factEl = document.getElementById('enFact');
+  const genreEl = document.getElementById('enGenre');
+  const srcEl = document.getElementById('enSrc');
+  function render(){
+    const f = facts[i];
+    factEl.innerHTML = f.before + '<span class="mk">' + f.mark + underline + '</span>' + f.after;
+    genreEl.innerHTML = f.genre;
+    srcEl.textContent = f.src;
+  }
+  render();
+  document.getElementById('enAnother').addEventListener('click',()=>{
+    i = (i+1)%facts.length; render();
+  });
+  const star = document.getElementById('enStar');
+  let starred = false;
+  star.addEventListener('click',()=>{
+    starred = !starred;
+    star.querySelector('path').setAttribute('fill', starred ? '#9E2B25' : 'none');
+  });
+  const exp = document.getElementById('enExplore');
+  document.getElementById('enExploreBtn').addEventListener('click',()=>exp.classList.toggle('open'));
+  document.getElementById('tLearn').addEventListener('click',e=>e.currentTarget.classList.toggle('on'));
+</script>
+</body>
+</html>
