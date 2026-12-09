@@ -72,6 +72,35 @@ describe("mountApp", () => {
     expect(root.querySelector(".fact")!.textContent).toContain("topic-2");
   });
 
+  test("regaining focus on a new day refreshes the daily piece", async () => {
+    const root = document.createElement("div");
+    let day = "2026-12-09";
+    const engine = {
+      daily: async (_s: Settings) => piece("daily-" + day, "History", "en"),
+      another: async (_s: Settings) => piece("another", "Animals", "en"),
+      addInterest: () => {},
+    };
+    await mountApp(root, { engine, store: localStorageStore(), now: () => new Date(day + "T08:00:00Z") });
+    const before = root.querySelector(".fact")!.textContent;
+    day = "2026-12-10";
+    window.dispatchEvent(new Event("focus"));
+    await settle();
+    expect(root.querySelector(".fact")!.textContent).not.toBe(before);
+  });
+
+  test("regaining focus on the same day does not clobber the current card", async () => {
+    const root = document.createElement("div");
+    const engine = fakeEngine();
+    await mountApp(root, { engine, store: localStorageStore(), now: () => new Date("2026-12-09T08:00:00Z") });
+    // move off the daily piece first
+    (root.querySelector('[data-action="another"]') as HTMLElement).click();
+    await settle();
+    const before = root.querySelector(".fact")!.textContent;
+    window.dispatchEvent(new Event("focus"));
+    await settle();
+    expect(root.querySelector(".fact")!.textContent).toBe(before);
+  });
+
   test("switching to Arabic sets dir=rtl on the card root", async () => {
     const root = document.createElement("div");
     await mountApp(root, { engine: fakeEngine(), store: localStorageStore() });

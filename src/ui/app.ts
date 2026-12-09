@@ -27,8 +27,10 @@ export async function mountApp(root: HTMLElement, deps: AppDeps): Promise<void> 
   let exploreQueue: Piece[] = [];
   let showSettings = false;
   let error = false;
+  let lastDailyDay = "";
 
   const persist = () => deps.store.setJSON(K.settings, settings);
+  const dayKey = () => now().toISOString().slice(0, 10);
 
   function render(): void {
     const s = t(settings.lang);
@@ -52,6 +54,21 @@ export async function mountApp(root: HTMLElement, deps: AppDeps): Promise<void> 
     }
     render();
   }
+
+  /** Load today's daily piece and remember which day it was for. */
+  async function loadDaily(): Promise<void> {
+    lastDailyDay = dayKey();
+    await load(() => deps.engine.daily(settings));
+  }
+
+  // Reopening the laptop on a new day should greet you with a fresh card —
+  // a login-only autostart would miss it on a machine that only sleeps.
+  const onWake = () => {
+    if (document.visibilityState === "hidden") return;
+    if (dayKey() !== lastDailyDay) void loadDaily();
+  };
+  window.addEventListener("focus", onWake);
+  document.addEventListener("visibilitychange", onWake);
 
   root.addEventListener("click", (e) => {
     const el = (e.target as HTMLElement).closest("[data-action]");
@@ -89,7 +106,7 @@ export async function mountApp(root: HTMLElement, deps: AppDeps): Promise<void> 
         if (lang !== settings.lang) {
           settings.lang = lang;
           persist();
-          void load(() => deps.engine.daily(settings));
+          void loadDaily();
         }
         break;
       }
@@ -103,7 +120,7 @@ export async function mountApp(root: HTMLElement, deps: AppDeps): Promise<void> 
       case "length-full":
         settings.length = action.slice("length-".length) as Settings["length"];
         persist();
-        void load(() => deps.engine.daily(settings));
+        void loadDaily();
         break;
     }
   });
@@ -129,5 +146,5 @@ export async function mountApp(root: HTMLElement, deps: AppDeps): Promise<void> 
     }
   });
 
-  await load(() => deps.engine.daily(settings));
+  await loadDaily();
 }
