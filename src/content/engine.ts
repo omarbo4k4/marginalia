@@ -21,7 +21,7 @@ export interface EngineDeps {
 
 interface DailyRecord {
   day: string;
-  id: string;
+  ids: Partial<Record<Lang, string>>;
 }
 
 const POOL_MIN = 4;
@@ -62,7 +62,7 @@ export class Engine {
    *  On fetch failure, keep whatever the pool already has. */
   private async ensurePool(lang: Lang): Promise<void> {
     const unseen = this.pool().filter(
-      (p) => isInteresting(p) && !this.seen().includes(p.id),
+      (p) => p.lang === lang && isInteresting(p) && !this.seen().includes(p.id),
     );
     if (unseen.length >= POOL_MIN) return;
     try {
@@ -80,10 +80,11 @@ export class Engine {
     return { ...p, text };
   }
 
-  /** Pick the best unseen interesting piece; if all are seen, re-show the
-   *  oldest-seen one. Returns undefined only when the pool is empty. */
+  /** Pick the best unseen interesting piece in the chosen language; if all are
+   *  seen, re-show the oldest-seen one. Returns undefined only when the pool
+   *  holds nothing in that language. */
   private select(settings: Settings): Piece | undefined {
-    const pool = this.pool();
+    const pool = this.pool().filter((p) => p.lang === settings.lang);
     const best = pickBest(pool, {
       seen: this.seen(),
       interests: settings.interests,
@@ -102,12 +103,13 @@ export class Engine {
 
   async daily(settings: Settings): Promise<Piece> {
     const today = this.dayKey();
+    const lang = settings.lang;
     const rec = this.deps.store.getJSON<DailyRecord | null>("marginalia.daily", null);
-    if (rec && rec.day === today) {
-      const existing = this.pool().find((p) => p.id === rec.id);
+    if (rec && rec.day === today && rec.ids[lang]) {
+      const existing = this.pool().find((p) => p.id === rec.ids[lang] && p.lang === lang);
       if (existing) return this.shaped(existing, settings);
     }
-    await this.ensurePool(settings.lang);
+    await this.ensurePool(lang);
     const piece = this.select(settings);
     if (!piece) throw new NoContentError();
     // Grounding is guaranteed for free mode (shown text is a prefix of the
@@ -116,7 +118,9 @@ export class Engine {
     if (!isGrounded(shape(piece.sourceExtract, settings.length), piece.sourceExtract)) {
       throw new NoContentError();
     }
-    this.deps.store.setJSON("marginalia.daily", { day: today, id: piece.id });
+    const ids = rec && rec.day === today ? rec.ids : {};
+    ids[lang] = piece.id;
+    this.deps.store.setJSON("marginalia.daily", { day: today, ids });
     this.markSeen(piece.id);
     return this.shaped(piece, settings);
   }
