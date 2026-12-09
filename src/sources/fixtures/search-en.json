@@ -1,0 +1,16 @@
+{
+  "query": {
+    "search": [
+      {
+        "title": "Ottoman Empire",
+        "snippet": "The <span class=\"searchmatch\">Ottoman</span> Empire was a state that controlled much of Southeastern Europe, Western Asia and North Africa.",
+        "pageid": 22278
+      },
+      {
+        "title": "Suleiman the Magnificent",
+        "snippet": "Suleiman I, known as the Magnificent, was the longest-reigning sultan of the Ottoman Empire.",
+        "pageid": 28567
+      }
+    ]
+  }
+}
