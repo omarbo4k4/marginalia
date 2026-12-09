@@ -1,0 +1,113 @@
+import type { Piece, Settings } from "../types";
+import { dir, formatDate, type Dict } from "../i18n/strings";
+
+function esc(s: string): string {
+  return s
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+const MARK = `<svg class="mark" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><g stroke="#9E2B25" stroke-width="1.7" stroke-linecap="round"><line x1="9" y1="2" x2="9" y2="16"/><line x1="2.7" y1="5.5" x2="15.3" y2="12.5"/><line x1="15.3" y1="5.5" x2="2.7" y2="12.5"/></g></svg>`;
+
+const UNDERLINE = `<svg viewBox="0 0 200 13" preserveAspectRatio="none"><path d="M3 8 C40 2, 80 12, 120 6 S185 4, 197 7"/></svg>`;
+
+/** Build the daily card. `now` is injected so the date is testable. */
+export function buildCard(
+  piece: Piece,
+  settings: Settings,
+  s: Dict,
+  now: Date,
+): string {
+  const starred = settings.interests.includes(piece.genre);
+  const starFill = starred ? "#9E2B25" : "none";
+  return `
+  <div class="page main" dir="${dir(settings.lang)}">
+    <div class="rail">
+      ${MARK}
+      <div class="genre">${esc(piece.genre)}</div>
+    </div>
+    <div class="body">
+      <div class="masthead">
+        <div class="wordmark"><span class="wm-text">Marginalia</span></div>
+        <div class="date">${esc(formatDate(now, settings.lang))}</div>
+      </div>
+      <p class="greeting">${esc(s.greeting)}</p>
+      <p class="fact"><span class="mk">${esc(piece.text)}${UNDERLINE}</span></p>
+      <div class="foot">
+        <div class="source">
+          <span class="dagger">†</span>
+          <span>${esc(s.sourceLabel)}: <a href="${esc(piece.sourceUrl)}" target="_blank" rel="noopener">${esc(piece.sourceName)}</a></span>
+          <span class="verify"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.3 L5 8.6 L9.6 3.4" fill="none" stroke="#3f6b4a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg> ${esc(s.verified)}</span>
+        </div>
+      </div>
+      <div class="explore" data-explore>
+        <input id="explore-input" type="text" placeholder="${esc(s.explorePlaceholder)}" />
+        <div class="hint">${esc(s.exploreHint)}</div>
+      </div>
+      <div class="actions">
+        <span class="star" data-action="star" role="button" title="${esc(s.addInterest)}">
+          <svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.3l6.1-.7z" fill="${starFill}" stroke="#9E2B25" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        </span>
+        <button class="btn" data-action="another">
+          <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h10l4 4v10H5z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M15 5v4h4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+          ${esc(s.another)}
+        </button>
+        <button class="btn" data-action="explore-toggle">
+          <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><line x1="15.5" y1="15.5" x2="20" y2="20" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          ${esc(s.explore)}
+        </button>
+        <span class="spacer"></span>
+        <span class="lang">
+          <span data-action="lang-en" class="${settings.lang === "en" ? "on" : ""}">EN</span>
+          <span data-action="lang-ar" class="${settings.lang === "ar" ? "on" : ""}">ع</span>
+        </span>
+        <span class="gear" data-action="settings" title="${esc(s.settingsTitle)}">
+          <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 2.5v3M12 18.5v3M21.5 12h-3M5.5 12h-3M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1M18.4 18.4l-2.1-2.1M7.7 7.7 5.6 5.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </span>
+      </div>
+    </div>
+  </div>`;
+}
+
+const LENGTHS: { key: Settings["length"]; label: (s: Dict) => string }[] = [
+  { key: "short", label: (s) => s.lengthShort },
+  { key: "paragraph", label: (s) => s.lengthParagraph },
+  { key: "full", label: (s) => s.lengthFull },
+];
+
+/** Build the settings panel. */
+export function buildSettings(settings: Settings, s: Dict): string {
+  const lengthSeg = LENGTHS.map(
+    (l) =>
+      `<span data-action="length-${l.key}" class="${settings.length === l.key ? "on" : ""}">${esc(l.label(s))}</span>`,
+  ).join("");
+  return `
+  <div class="page small settings" dir="${dir(settings.lang)}">
+    <div class="set-body">
+      <h3 class="set-title">${esc(s.settingsTitle)}</h3>
+      <p class="set-sub">${esc(s.settingsSub)}</p>
+      <div class="row">
+        <div class="row-head">
+          <span class="lbl">${esc(s.lengthLabel)}</span>
+          <span class="seg">${lengthSeg}</span>
+        </div>
+      </div>
+      <div class="row">
+        <div class="row-head">
+          <span class="lbl">${esc(s.learnInterests)}</span>
+          <span class="toggle ${settings.learnInterests ? "on" : ""}" data-action="learn-toggle"></span>
+        </div>
+        <p class="desc">${esc(s.learnInterestsDesc)}</p>
+      </div>
+      <div class="row">
+        <div class="row-head">
+          <span class="lbl">${esc(s.aiMode)}</span>
+          <span class="pill">${esc(s.connect)}</span>
+        </div>
+        <p class="desc">${esc(s.aiModeDesc)}</p>
+      </div>
+    </div>
+  </div>`;
+}
