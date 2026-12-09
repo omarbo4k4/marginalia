@@ -12,26 +12,47 @@
   --blue: #294b6a;
   --verify: #3f6b4a;
 }
+/* Night: the same page, read by lamplight — warm dark paper, aged-ivory ink.
+   Variables cascade from #app down into .page. */
+#app[data-theme="dark"] {
+  --paper: #24221b;
+  --paper-edge: #38342a;
+  --ink: #ece5d3;
+  --ink-soft: #a89e86;
+  --rule: #3b362b;
+  --red: #d06a5c;
+  --verify: #7fae84;
+}
+#app[data-theme="dark"] .page {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0) 120px),
+    linear-gradient(var(--paper), var(--paper));
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.6), 0 2px 10px rgba(0, 0, 0, 0.4);
+}
+/* Re-tint the pencil marks for the dark page (CSS overrides inline SVG colors). */
+#app[data-theme="dark"] .mark g,
+#app[data-theme="dark"] .mark line { stroke: var(--red); }
+#app[data-theme="dark"] .star svg path { stroke: var(--red); }
+#app[data-theme="dark"] .verify svg path { stroke: var(--verify); }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
 body {
   font-family: "IBM Plex Sans", system-ui, sans-serif;
   color: var(--ink);
-  background:
-    radial-gradient(1100px 620px at 32% -12%, rgba(245, 228, 190, 0.16), transparent 60%),
-    radial-gradient(900px 700px at 120% 120%, rgba(0, 0, 0, 0.45), transparent 55%),
-    linear-gradient(160deg, var(--desk), var(--desk-lo));
+  background: transparent;
   min-height: 100%;
   -webkit-font-smoothing: antialiased;
 }
 #app {
+  /* Base text colour lives here, inside the themed scope, so uncoloured text
+     (e.g. the wordmark) picks up the dark palette instead of body's light ink. */
+  color: var(--ink);
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 28px;
-  padding: 48px 24px;
+  gap: 14px;
+  padding: 12px;
+  overflow-y: auto;
 }
 body[dir="rtl"] { font-family: "IBM Plex Sans Arabic", system-ui, sans-serif; }
 
@@ -41,13 +62,14 @@ body[dir="rtl"] { font-family: "IBM Plex Sans Arabic", system-ui, sans-serif; }
     linear-gradient(180deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 120px),
     linear-gradient(var(--paper), var(--paper));
   border: 1px solid var(--paper-edge);
-  border-radius: 3px;
-  box-shadow: 20px 30px 55px rgba(0, 0, 0, 0.5), 2px 3px 0 rgba(0, 0, 0, 0.08);
+  border-radius: 16px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
   display: grid;
   grid-template-columns: 52px 1fr;
 }
-.page.main { width: 452px; max-width: 100%; max-height: calc(100vh - 48px); }
-.page.small { width: 452px; max-width: 100%; grid-template-columns: 1fr; }
+.page.main { flex: 1 0 auto; min-height: calc(100vh - 24px); }
+.page.small { flex: none; grid-template-columns: 1fr; }
 
 .rail {
   position: relative;

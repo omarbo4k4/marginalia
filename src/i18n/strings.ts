@@ -20,6 +20,9 @@ export interface Dict {
   lengthShort: string;
   lengthParagraph: string;
   lengthFull: string;
+  themeLabel: string;
+  themeLight: string;
+  themeDark: string;
   verified: string;
   sourceLabel: string;
   offline: string;
@@ -47,6 +50,9 @@ const EN: Dict = {
   lengthShort: "A few lines",
   lengthParagraph: "A paragraph",
   lengthFull: "Full",
+  themeLabel: "Theme",
+  themeLight: "Day",
+  themeDark: "Night",
   verified: "checked against the source",
   sourceLabel: "Source",
   offline: "Couldn't reach the shelves just now. Try again in a moment.",
@@ -74,6 +80,9 @@ const AR: Dict = {
   lengthShort: "بضعة أسطر",
   lengthParagraph: "فقرة",
   lengthFull: "كامل",
+  themeLabel: "المظهر",
+  themeLight: "نهاري",
+  themeDark: "ليلي",
   verified: "جرى التحقق من المصدر",
   sourceLabel: "المصدر",
   offline: "تعذّر الوصول إلى المصادر الآن. أعد المحاولة بعد لحظة.",

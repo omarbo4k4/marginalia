@@ -101,6 +101,17 @@ describe("mountApp", () => {
     expect(root.querySelector(".fact")!.textContent).toBe(before);
   });
 
+  test("choosing the dark theme applies data-theme=dark and persists it", async () => {
+    const root = document.createElement("div");
+    await mountApp(root, { engine: fakeEngine(), store: localStorageStore() });
+    (root.querySelector('[data-action="settings"]') as HTMLElement).click();
+    (root.querySelector('[data-action="theme-dark"]') as HTMLElement).click();
+    await settle();
+    expect(root.getAttribute("data-theme")).toBe("dark");
+    const saved = localStorageStore().getJSON<Settings>(K.settings, DEFAULT_SETTINGS);
+    expect(saved.theme).toBe("dark");
+  });
+
   test("switching to Arabic sets dir=rtl on the card root", async () => {
     const root = document.createElement("div");
     await mountApp(root, { engine: fakeEngine(), store: localStorageStore() });
