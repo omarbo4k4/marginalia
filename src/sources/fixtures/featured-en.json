@@ -1,0 +1,34 @@
+{
+  "tfa": {
+    "title": "Blue whale",
+    "extract": "The blue whale is a marine mammal and the largest animal known to have ever existed, reaching a length of up to 30 metres and a mass of around 150 tonnes.",
+    "content_urls": { "desktop": { "page": "https://en.wikipedia.org/wiki/Blue_whale" } }
+  },
+  "mostread": {
+    "articles": [
+      {
+        "title": "Octopus",
+        "extract": "An octopus has three hearts and blue blood. Two hearts pump blood to the gills, while a third circulates it to the rest of the body.",
+        "content_urls": { "desktop": { "page": "https://en.wikipedia.org/wiki/Octopus" } }
+      },
+      {
+        "title": "Placeholder stub",
+        "extract": "",
+        "content_urls": { "desktop": { "page": "https://en.wikipedia.org/wiki/Placeholder_stub" } }
+      }
+    ]
+  },
+  "onthisday": [
+    {
+      "text": "The Eiffel Tower was officially opened to the public.",
+      "year": 1889,
+      "pages": [
+        {
+          "title": "Eiffel Tower",
+          "extract": "The Eiffel Tower is a wrought-iron lattice tower in Paris, completed in 1889. It was almost torn down in 1909 but was spared because it proved valuable as a radiotelegraph antenna.",
+          "content_urls": { "desktop": { "page": "https://en.wikipedia.org/wiki/Eiffel_Tower" } }
+        }
+      ]
+    }
+  ]
+}
