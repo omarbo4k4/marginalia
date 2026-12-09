@@ -46,7 +46,7 @@ body[dir="rtl"] { font-family: "IBM Plex Sans Arabic", system-ui, sans-serif; }
   display: grid;
   grid-template-columns: 52px 1fr;
 }
-.page.main { width: 452px; max-width: 100%; }
+.page.main { width: 452px; max-width: 100%; max-height: calc(100vh - 48px); }
 .page.small { width: 452px; max-width: 100%; grid-template-columns: 1fr; }
 
 .rail {
@@ -67,16 +67,42 @@ body[dir="rtl"] { font-family: "IBM Plex Sans Arabic", system-ui, sans-serif; }
 }
 .page[dir="rtl"] .rail .genre { transform: rotate(180deg); }
 
-.body { padding: 22px 26px 18px; max-height: 70vh; overflow-y: auto; }
+.body {
+  padding: 18px 26px 16px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
 .page[dir="rtl"] .body { direction: rtl; text-align: right; }
+.scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
 .masthead {
+  flex: none;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  margin-bottom: 18px;
-  position: sticky;
-  top: 0;
+  gap: 10px;
+  margin-bottom: 16px;
 }
+.mh-drag {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: default;
+}
+.winclose {
+  display: none;
+  flex: none;
+  cursor: pointer;
+  color: var(--ink-soft);
+  font-size: 18px;
+  line-height: 1;
+  padding: 0 2px;
+}
+.winclose:hover { color: var(--red); }
+#app.tauri .winclose { display: block; }
 .wordmark {
   font-family: "Fraunces", serif;
   font-weight: 500;
@@ -126,12 +152,10 @@ body[dir="rtl"] { font-family: "IBM Plex Sans Arabic", system-ui, sans-serif; }
 }
 
 .foot {
-  margin-top: 22px;
+  flex: none;
+  margin-top: 16px;
   padding-top: 13px;
   border-top: 1px solid var(--rule);
-  position: sticky;
-  bottom: 44px;
-  background: var(--paper);
 }
 .source { display: flex; align-items: center; gap: 8px; font-size: 12.5px; flex-wrap: wrap; }
 .dagger { color: var(--red); font-family: "Fraunces", serif; font-size: 14px; }
@@ -159,16 +183,14 @@ body[dir="rtl"] { font-family: "IBM Plex Sans Arabic", system-ui, sans-serif; }
 .explore .hint { font-size: 11px; color: var(--ink-soft); margin: 6px 2px 0; }
 
 .actions {
+  flex: none;
   display: flex;
   align-items: center;
   gap: 16px;
-  margin-top: 18px;
+  margin-top: 16px;
   flex-wrap: wrap;
-  position: sticky;
-  bottom: 0;
-  background: var(--paper);
-  padding-top: 8px;
 }
+.explore { flex: none; }
 .btn {
   font: inherit;
   font-size: 12.5px;
