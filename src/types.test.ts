@@ -7,5 +7,6 @@ describe("DEFAULT_SETTINGS", () => {
     expect(DEFAULT_SETTINGS.learnInterests).toBe(true);
     expect(DEFAULT_SETTINGS.length).toBe("paragraph");
     expect(DEFAULT_SETTINGS.interests).toEqual([]);
+    expect(DEFAULT_SETTINGS.theme).toBe("light");
   });
 });

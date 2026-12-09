@@ -12,13 +12,16 @@
   "app": {
     "windows": [
       {
+        "label": "main",
         "title": "Marginalia",
-        "width": 460,
-        "height": 680,
-        "minWidth": 380,
-        "minHeight": 520,
+        "width": 420,
+        "height": 600,
+        "minWidth": 360,
+        "minHeight": 480,
         "resizable": true,
         "decorations": false,
+        "transparent": true,
+        "alwaysOnTop": true,
         "center": true,
         "fullscreen": false
       }

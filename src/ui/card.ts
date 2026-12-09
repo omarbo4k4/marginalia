@@ -36,7 +36,7 @@ export function buildCard(
     </div>
     <div class="body">
       <div class="masthead">
-        <div class="mh-drag" data-tauri-drag-region>
+        <div class="mh-drag">
           <div class="wordmark"><span class="wm-text">Marginalia</span></div>
           <div class="date">${esc(formatDate(now, settings.lang))}</div>
         </div>
@@ -88,17 +88,32 @@ const LENGTHS: { key: Settings["length"]; label: (s: Dict) => string }[] = [
   { key: "full", label: (s) => s.lengthFull },
 ];
 
+const THEMES: { key: Settings["theme"]; label: (s: Dict) => string }[] = [
+  { key: "light", label: (s) => s.themeLight },
+  { key: "dark", label: (s) => s.themeDark },
+];
+
 /** Build the settings panel. */
 export function buildSettings(settings: Settings, s: Dict): string {
   const lengthSeg = LENGTHS.map(
     (l) =>
       `<span data-action="length-${l.key}" class="${settings.length === l.key ? "on" : ""}">${esc(l.label(s))}</span>`,
   ).join("");
+  const themeSeg = THEMES.map(
+    (th) =>
+      `<span data-action="theme-${th.key}" class="${settings.theme === th.key ? "on" : ""}">${esc(th.label(s))}</span>`,
+  ).join("");
   return `
   <div class="page small settings" dir="${dir(settings.lang)}">
     <div class="set-body">
       <h3 class="set-title">${esc(s.settingsTitle)}</h3>
       <p class="set-sub">${esc(s.settingsSub)}</p>
+      <div class="row">
+        <div class="row-head">
+          <span class="lbl">${esc(s.themeLabel)}</span>
+          <span class="seg">${themeSeg}</span>
+        </div>
+      </div>
       <div class="row">
         <div class="row-head">
           <span class="lbl">${esc(s.lengthLabel)}</span>

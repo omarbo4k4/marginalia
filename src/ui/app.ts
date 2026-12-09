@@ -37,6 +37,7 @@ export async function mountApp(root: HTMLElement, deps: AppDeps): Promise<void> 
   function render(): void {
     const s = t(settings.lang);
     root.setAttribute("dir", dir(settings.lang));
+    root.setAttribute("data-theme", settings.theme);
     if (error || !current) {
       root.innerHTML = `<div class="page main" dir="${dir(settings.lang)}"><div class="body"><p class="greeting">${s.offline}</p><div class="actions"><button class="btn" data-action="another">${s.another}</button></div></div></div>`;
       return;
@@ -71,6 +72,19 @@ export async function mountApp(root: HTMLElement, deps: AppDeps): Promise<void> 
   };
   window.addEventListener("focus", onWake);
   document.addEventListener("visibilitychange", onWake);
+
+  // Drag the frameless window by grabbing any non-interactive part of the card
+  // (manual dragging is more reliable than data-tauri-drag-region, which only
+  // fires when the pointer lands exactly on the attributed element).
+  root.addEventListener("mousedown", (e) => {
+    const me = e as MouseEvent;
+    if (!inTauri || me.button !== 0) return;
+    if ((e.target as HTMLElement).closest("a, input, button, [data-action]")) return;
+    void (async () => {
+      const { getCurrentWindow } = await import("@tauri-apps/api/window");
+      await getCurrentWindow().startDragging();
+    })();
+  });
 
   root.addEventListener("click", (e) => {
     const el = (e.target as HTMLElement).closest("[data-action]");
@@ -122,6 +136,12 @@ export async function mountApp(root: HTMLElement, deps: AppDeps): Promise<void> 
       }
       case "learn-toggle":
         settings.learnInterests = !settings.learnInterests;
+        persist();
+        render();
+        break;
+      case "theme-light":
+      case "theme-dark":
+        settings.theme = action === "theme-dark" ? "dark" : "light";
         persist();
         render();
         break;
