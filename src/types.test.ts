@@ -1,0 +1,11 @@
+import { describe, expect, test } from "vitest";
+import { DEFAULT_SETTINGS } from "./types";
+
+describe("DEFAULT_SETTINGS", () => {
+  test("defaults to English, interest-learning on, paragraph length, no interests", () => {
+    expect(DEFAULT_SETTINGS.lang).toBe("en");
+    expect(DEFAULT_SETTINGS.learnInterests).toBe(true);
+    expect(DEFAULT_SETTINGS.length).toBe("paragraph");
+    expect(DEFAULT_SETTINGS.interests).toEqual([]);
+  });
+});
