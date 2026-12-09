@@ -1,0 +1,46 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "productName": "Marginalia",
+  "version": "0.1.0",
+  "identifier": "com.omarbo4k4.marginalia",
+  "build": {
+    "frontendDist": "../dist",
+    "devUrl": "http://localhost:5173",
+    "beforeDevCommand": "npm run dev",
+    "beforeBuildCommand": "npm run build"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Marginalia",
+        "width": 460,
+        "height": 680,
+        "minWidth": 380,
+        "minHeight": 520,
+        "resizable": true,
+        "center": true,
+        "fullscreen": false
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "category": "Education",
+    "shortDescription": "One interesting, cited thing to learn each day.",
+    "longDescription": "Marginalia hands you one genuinely interesting, real, cited piece of knowledge each day and whenever you ask — history, new research, strange nature. Every piece links to its source and nothing is invented.",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "android": {
+      "debugApplicationIdSuffix": ".debug"
+    }
+  }
+}

@@ -42,10 +42,47 @@ Content in v1 comes from Wikipedia's free, keyless feeds (featured article,
 npm test         # vitest, unit + DOM tests
 ```
 
+## Desktop app (Tauri)
+
+Marginalia ships as a native desktop widget (Mac / Windows / Linux) via Tauri.
+The `src-tauri/` project is set up; building it needs a one-time toolchain
+install.
+
+**1. Install Rust** (no admin needed):
+
+```bash
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+# then open a new terminal, or: source "$HOME/.cargo/env"
+```
+
+**2. Install the system libraries** (Ubuntu/Debian — needs admin once):
+
+```bash
+sudo apt update
+sudo apt install -y libwebkit2gtk-4.1-dev build-essential curl wget file \
+  libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev
+```
+
+(macOS: install Xcode Command Line Tools. Windows: Microsoft C++ Build Tools +
+WebView2.)
+
+**3. Run or build:**
+
+```bash
+npm run tauri dev      # launch the desktop app in development
+npm run tauri build    # produce installers (.deb / .AppImage / .rpm, etc.)
+```
+
+Marginalia enables **launch-at-login** on first run, so it greets you each
+morning; turn it off from your OS login-items if you prefer.
+
+> **First-run warning:** unsigned builds trigger an "unidentified developer"
+> warning on macOS/Windows. That's expected for a free open-source app; code
+> signing (Apple ~$99/yr, a Windows cert) can be added later without changing
+> the build.
+
 ## What's next
 
-- **Desktop app (Tauri):** a real auto-launching widget with tray and
-  cross-platform installers (needs a one-time Rust + WebKit setup).
 - **AI mode:** connect your own Claude to search the whole web — still strictly
   cited, still grounded, never invented.
 - **Later:** "dig deeper" chat on a piece, and selectable themes.
