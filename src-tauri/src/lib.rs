@@ -30,13 +30,41 @@ fn api_model_id(model: &str) -> &'static str {
   }
 }
 
+/// How long a single AI call (CLI subprocess or API request) may run before we
+/// give up, so a stuck `claude` child or a stalled socket can't freeze Explore.
+const AI_CALL_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(120);
+
 fn keychain_entry() -> Result<keyring::Entry, String> {
   keyring::Entry::new(KEYCHAIN_SERVICE, KEYCHAIN_USER).map_err(|e| e.to_string())
 }
 
-#[tauri::command]
-fn ai_detect() -> bool {
-  std::process::Command::new("claude")
+/// Common full-path install locations for the `claude` CLI, `~` expanded from
+/// `$HOME`. GUI-launched apps get a minimal `PATH` that usually lacks `claude`
+/// (design §8), so a bare `Command::new("claude")` often fails; these are the
+/// fallbacks we probe when it does.
+fn claude_candidates() -> Vec<String> {
+  let home = std::env::var("HOME").unwrap_or_default();
+  let expand = |p: &str| -> String {
+    match p.strip_prefix("~/") {
+      Some(rest) if !home.is_empty() => format!("{home}/{rest}"),
+      _ => p.to_string(),
+    }
+  };
+  [
+    "~/.local/bin/claude",
+    "/usr/local/bin/claude",
+    "/opt/homebrew/bin/claude",
+    "~/.npm-global/bin/claude",
+    "/usr/bin/claude",
+  ]
+  .iter()
+  .map(|p| expand(p))
+  .collect()
+}
+
+/// True if `bin --version` runs and exits successfully.
+fn claude_works(bin: &str) -> bool {
+  std::process::Command::new(bin)
     .arg("--version")
     .stdout(std::process::Stdio::null())
     .stderr(std::process::Stdio::null())
@@ -45,24 +73,80 @@ fn ai_detect() -> bool {
     .unwrap_or(false)
 }
 
+/// Resolve a working `claude` executable path: inherited `PATH` first, then a
+/// login shell's `PATH`, then the common install locations. Returns the path to
+/// spawn, or `None` when no working `claude` is found.
+fn resolve_claude() -> Option<String> {
+  if claude_works("claude") {
+    return Some("claude".to_string());
+  }
+  // A login shell loads the user's profile, so its PATH usually finds `claude`
+  // even when the GUI app's inherited PATH does not.
+  if let Ok(out) = std::process::Command::new("sh")
+    .arg("-lc")
+    .arg("command -v claude")
+    .output()
+  {
+    if out.status.success() {
+      let path = String::from_utf8_lossy(&out.stdout).trim().to_string();
+      if !path.is_empty() && claude_works(&path) {
+        return Some(path);
+      }
+    }
+  }
+  claude_candidates().into_iter().find(|c| claude_works(c))
+}
+
+#[tauri::command]
+fn ai_detect() -> bool {
+  resolve_claude().is_some()
+}
+
 #[tauri::command]
 async fn ai_ask_cli(prompt: String, model: String) -> Result<String, String> {
-  tauri::async_runtime::spawn_blocking(move || {
-    let out = std::process::Command::new("claude")
-      .arg("-p")
-      .arg(&prompt)
-      .args(["--output-format", "json", "--allowedTools", "WebSearch", "WebFetch", "--model"])
-      .arg(&model)
-      .output()
-      .map_err(|e| format!("failed to run claude: {e}"))?;
-    if !out.status.success() {
-      let err = String::from_utf8_lossy(&out.stderr);
-      return Err(format!("claude exited with {}: {}", out.status, err.trim()));
+  use tokio::io::AsyncReadExt;
+  let bin = resolve_claude().ok_or_else(|| "claude CLI not found".to_string())?;
+  let mut child = tokio::process::Command::new(&bin)
+    .arg("-p")
+    .arg(&prompt)
+    .args(["--output-format", "json", "--allowedTools", "WebSearch", "WebFetch", "--model"])
+    .arg(&model)
+    .stdin(std::process::Stdio::null())
+    .stdout(std::process::Stdio::piped())
+    .stderr(std::process::Stdio::piped())
+    .spawn()
+    .map_err(|e| format!("failed to run claude: {e}"))?;
+  let mut stdout = child.stdout.take().expect("piped stdout");
+  let mut stderr = child.stderr.take().expect("piped stderr");
+  let mut out_buf = Vec::new();
+  let mut err_buf = Vec::new();
+  // Read both pipes concurrently with the wait so a large output can't fill the
+  // pipe buffer and deadlock the child.
+  let collect = async {
+    let (status, _, _) = tokio::join!(
+      child.wait(),
+      stdout.read_to_end(&mut out_buf),
+      stderr.read_to_end(&mut err_buf),
+    );
+    status
+  };
+  // Binding to `let` drops the timeout future (and its borrow of `child`) at the
+  // statement's end, so the timeout arm below can still kill the child.
+  let finished = tokio::time::timeout(AI_CALL_TIMEOUT, collect).await;
+  match finished {
+    Ok(status) => {
+      let status = status.map_err(|e| format!("failed to run claude: {e}"))?;
+      if !status.success() {
+        let err = String::from_utf8_lossy(&err_buf);
+        return Err(format!("claude exited with {status}: {}", err.trim()));
+      }
+      Ok(String::from_utf8_lossy(&out_buf).into_owned())
     }
-    Ok(String::from_utf8_lossy(&out.stdout).into_owned())
-  })
-  .await
-  .map_err(|e| e.to_string())?
+    Err(_) => {
+      let _ = child.start_kill();
+      Err("claude timed out".to_string())
+    }
+  }
 }
 
 #[tauri::command]
@@ -76,7 +160,11 @@ async fn ai_ask_api(prompt: String, model: String) -> Result<String, String> {
     "messages": [{ "role": "user", "content": prompt }],
     "tools": [{ "type": "web_search_20250305", "name": "web_search" }],
   });
-  let resp = reqwest::Client::new()
+  let client = reqwest::Client::builder()
+    .timeout(AI_CALL_TIMEOUT)
+    .build()
+    .map_err(|e| e.to_string())?;
+  let resp = client
     .post("https://api.anthropic.com/v1/messages")
     .header("x-api-key", key)
     .header("anthropic-version", "2023-06-01")
@@ -98,9 +186,21 @@ async fn fetch_url_text(url: String) -> Result<String, String> {
   if !url.starts_with("https://") {
     return Err("only https URLs are allowed".into());
   }
+  // Follow at most 5 redirects, and only to https targets — a reputable https
+  // page that 301s to http:// (or any non-https scheme) is stopped, not
+  // downgraded, so the grounded text can't come from a plaintext hop (M2).
+  let redirect = reqwest::redirect::Policy::custom(|attempt| {
+    if attempt.previous().len() >= 5 {
+      attempt.error("too many redirects")
+    } else if attempt.url().scheme() != "https" {
+      attempt.stop()
+    } else {
+      attempt.follow()
+    }
+  });
   let client = reqwest::Client::builder()
     .timeout(std::time::Duration::from_secs(15))
-    .redirect(reqwest::redirect::Policy::limited(5))
+    .redirect(redirect)
     .user_agent("Marginalia/0.1 (fact verification)")
     .build()
     .map_err(|e| e.to_string())?;
@@ -228,7 +328,21 @@ pub fn html_to_text(html: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-  use super::html_to_text;
+  use super::{claude_candidates, html_to_text};
+
+  #[test]
+  fn claude_candidates_cover_common_locations() {
+    let c = claude_candidates();
+    assert!(c.iter().any(|p| p.ends_with("/.local/bin/claude")));
+    assert!(c.iter().any(|p| p.ends_with("/.npm-global/bin/claude")));
+    assert!(c.contains(&"/usr/local/bin/claude".to_string()));
+    assert!(c.contains(&"/opt/homebrew/bin/claude".to_string()));
+    assert!(c.contains(&"/usr/bin/claude".to_string()));
+    // When HOME is set, `~` must be expanded — no candidate keeps a literal `~`.
+    if std::env::var("HOME").map(|h| !h.is_empty()).unwrap_or(false) {
+      assert!(c.iter().all(|p| !p.starts_with('~')));
+    }
+  }
 
   #[test]
   fn strips_tags() {
