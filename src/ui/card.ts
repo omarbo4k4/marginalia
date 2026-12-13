@@ -45,6 +45,8 @@ export function buildCard(
       <div class="scroll">
         <p class="greeting">${esc(s.greeting)}</p>
         <p class="fact">${factHtml}</p>
+        ${piece.quote ? `<p class="proof">“${esc(piece.quote)}”</p>` : ""}
+        ${settings.ai.enabled && piece.origin !== "ai" ? `<p class="free-pick">${esc(s.aiFreePickNote)}</p>` : ""}
       </div>
       <div class="foot">
         <div class="source">
@@ -94,7 +96,42 @@ const THEMES: { key: Settings["theme"]; label: (s: Dict) => string }[] = [
 ];
 
 /** Build the settings panel. */
-export function buildSettings(settings: Settings, s: Dict): string {
+export function buildSettings(
+  settings: Settings,
+  s: Dict,
+  usage: { searches: number; tokens: number; costUSD: number } = { searches: 0, tokens: 0, costUSD: 0 },
+): string {
+  const ai = settings.ai;
+  const connect =
+    ai.connection === null
+      ? `<div class="ai-connect">
+          <button class="btn" data-action="ai-connect-cli">${esc(s.aiConnectCli)}</button>
+          <input id="ai-key-input" type="password" placeholder="${esc(s.aiApiKeyPlaceholder)}" />
+          <button class="btn" data-action="ai-connect-api">${esc(s.aiConnectApi)}</button>
+        </div>`
+      : `<div class="ai-connect"><span class="pill">${esc(ai.connection === "cli" ? s.aiConnectCli : s.aiConnectApi)} ✓</span></div>`;
+  const disclaimer = ai.connection === "cli" ? s.aiDisclaimerCli : s.aiDisclaimerApi;
+  const aiSection = `<div class="row ai-section">
+        <div class="row-head">
+          <span class="lbl">${esc(s.aiMode)}</span>
+          <span class="toggle ${ai.enabled ? "on" : ""}" data-action="ai-toggle"></span>
+        </div>
+        <p class="desc">${esc(s.aiModeDesc)}</p>
+        ${connect}
+        <p class="desc ai-disclaimer">${esc(disclaimer)}</p>
+        <div class="ai-usage">
+          <span class="lbl">${esc(s.aiUsageLabel)}</span>
+          <span>${esc(s.aiSearchesLabel)}: ${esc(String(usage.searches))}</span>
+          <span>${esc(s.aiTokensLabel)}: ${esc(String(usage.tokens))}</span>
+          <span>${esc(s.aiEstCostLabel)}: $${esc(String(usage.costUSD))}</span>
+        </div>
+        <div class="ai-cap">
+          <span class="lbl">${esc(s.aiCapLabel)}</span>
+          <span class="btn" data-action="ai-cap-dec" role="button">−</span>
+          <span class="ai-cap-val">${esc(String(ai.dailyCap))}</span>
+          <span class="btn" data-action="ai-cap-inc" role="button">+</span>
+        </div>
+      </div>`;
   const lengthSeg = LENGTHS.map(
     (l) =>
       `<span data-action="length-${l.key}" class="${settings.length === l.key ? "on" : ""}">${esc(l.label(s))}</span>`,
@@ -127,13 +164,7 @@ export function buildSettings(settings: Settings, s: Dict): string {
         </div>
         <p class="desc">${esc(s.learnInterestsDesc)}</p>
       </div>
-      <div class="row">
-        <div class="row-head">
-          <span class="lbl">${esc(s.aiMode)}</span>
-          <span class="pill">${esc(s.connect)}</span>
-        </div>
-        <p class="desc">${esc(s.aiModeDesc)}</p>
-      </div>
+      ${aiSection}
     </div>
   </div>`;
 }
