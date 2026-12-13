@@ -1,0 +1,11 @@
+{
+  "id": "msg_01",
+  "type": "message",
+  "role": "assistant",
+  "content": [
+    { "type": "server_tool_use", "id": "srvtoolu_1", "name": "web_search", "input": { "query": "x" } },
+    { "type": "text", "text": "[{\"title\":\"A\"," },
+    { "type": "text", "text": "\"genre\":\"g\",\"fact\":\"f\",\"sourceUrl\":\"https://e.org\",\"quote\":\"q\"}]" }
+  ],
+  "usage": { "input_tokens": 500, "output_tokens": 120, "server_tool_use": { "web_search_requests": 2 } }
+}
