@@ -33,6 +33,8 @@ const POOL_MIN = 4;
 export class Engine {
   private poolKey: string;
   private dailyKey: string;
+  /** Per-lang in-flight refill, so concurrent calls coalesce onto one fetch. */
+  private inflight = new Map<Lang, Promise<void>>();
   constructor(private deps: EngineDeps) {
     this.poolKey = deps.poolKey ?? K.pool;
     this.dailyKey = deps.dailyKey ?? "marginalia.daily";
@@ -68,8 +70,22 @@ export class Engine {
   }
 
   /** Ensure the pool holds enough interesting pieces; refill from the source.
-   *  On fetch failure, keep whatever the pool already has. */
+   *  On fetch failure, keep whatever the pool already has.
+   *  A refill already running for this lang is shared, not duplicated — a cold
+   *  launch (peek-miss + warm) or rapid taps must never fire several billed
+   *  searches at once. The guard clears in `finally`, so a later refill can
+   *  fetch again. */
   async refill(lang: Lang): Promise<void> {
+    const pending = this.inflight.get(lang);
+    if (pending) return pending;
+    const task = this.doRefill(lang).finally(() => {
+      this.inflight.delete(lang);
+    });
+    this.inflight.set(lang, task);
+    return task;
+  }
+
+  private async doRefill(lang: Lang): Promise<void> {
     const unseen = this.pool().filter(
       (p) => p.lang === lang && isInteresting(p) && !this.seen().includes(p.id),
     );

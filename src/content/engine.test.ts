@@ -150,6 +150,30 @@ describe("Engine", () => {
     expect(() => engine.peekDaily(settings)).toThrow(NoContentError);
   });
 
+  test("concurrent refills coalesce onto a single fetch; a later refill fetches again", async () => {
+    let calls = 0;
+    let resolve!: (v: Piece[]) => void;
+    let gate = new Promise<Piece[]>((r) => (resolve = r));
+    const engine = new Engine({
+      store: localStorageStore(),
+      fetchFeatured: () => {
+        calls++;
+        return gate;
+      },
+      now: () => new Date("2026-12-09T08:00:00Z"),
+      rng: () => 0,
+    });
+    const a = engine.refill("en");
+    const b = engine.refill("en");
+    resolve([p("A"), p("B"), p("C")]);
+    await Promise.all([a, b]);
+    expect(calls).toBe(1);
+    // After the first settles, the guard is cleared and a later refill fetches.
+    gate = Promise.resolve([p("A"), p("B"), p("C")]);
+    await engine.refill("en");
+    expect(calls).toBe(2);
+  });
+
   test("daily still refills then returns", async () => {
     let calls = 0;
     const { engine } = engineWith({
