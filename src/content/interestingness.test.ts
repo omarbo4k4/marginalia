@@ -19,6 +19,15 @@ function make(id: string, genre: string, title: string, extract = long): Piece {
 }
 
 describe("isInteresting", () => {
+  test("accepts a short AI piece (pre-vetted)", () => {
+    expect(isInteresting({ ...make("a1", "Popular", "Short", "x".repeat(40)), origin: "ai" })).toBe(true);
+  });
+  test("still rejects a short piece without origin", () => {
+    expect(isInteresting(make("a2", "Popular", "Short", "x".repeat(40)))).toBe(false);
+  });
+  test("AI origin wins over list-of title", () => {
+    expect(isInteresting({ ...make("a3", "Popular", "List of rivers"), origin: "ai" })).toBe(true);
+  });
   test("rejects an empty extract", () => {
     expect(isInteresting(make("1", "Popular", "Stub", ""))).toBe(false);
   });

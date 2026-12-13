@@ -14,6 +14,7 @@ const INTEREST_BONUS = 100;
 /** A piece clears the interestingness bar: a real, substantial extract and
  *  not a list/disambiguation page. */
 export function isInteresting(p: Piece): boolean {
+  if (p.origin === "ai") return true;
   if (p.sourceExtract.trim().length < MIN_EXTRACT) return false;
   const t = p.title.toLowerCase();
   if (t.startsWith("list of") || t.includes("(disambiguation)")) return false;
