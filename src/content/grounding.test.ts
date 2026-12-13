@@ -20,4 +20,12 @@ describe("isGrounded", () => {
     const spaced = "The  blue   whale is the largest animal … known to exist.";
     expect(isGrounded(shown, spaced + " It can reach thirty metres.")).toBe(true);
   });
+
+  test("a quote in NFD form grounds against NFC page text", () => {
+    const nfc = "café société".normalize("NFC");
+    const nfd = "café société".normalize("NFD");
+    // NFD and NFC are different byte sequences; grounding must still hold.
+    expect(nfd).not.toBe(nfc);
+    expect(isGrounded(nfd, nfc)).toBe(true);
+  });
 });
