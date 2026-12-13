@@ -8,6 +8,7 @@ export interface ContentSource {
   daily(settings: Settings): Promise<Piece>;
   another(settings: Settings): Promise<Piece>;
   addInterest(genre: string): void;
+  warm?(settings: Settings): void;
 }
 
 export interface AppDeps {
