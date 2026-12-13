@@ -113,4 +113,53 @@ describe("Engine", () => {
     });
     await expect(engine.daily(settings)).rejects.toBeInstanceOf(NoContentError);
   });
+
+  test("poolKey routes pool storage to a separate key", async () => {
+    const engine = new Engine({
+      store: localStorageStore(),
+      fetchFeatured: async () => [p("A"), p("B")],
+      now: () => new Date("2026-12-09T08:00:00Z"),
+      rng: () => 0,
+      poolKey: K.aiPool,
+    });
+    await engine.refill("en");
+    expect(localStorage.getItem("marginalia.ai.pool")).not.toBeNull();
+    expect(localStorage.getItem(K.pool)).toBeNull();
+  });
+
+  test("peekDaily serves from the pool without fetching and marks seen", () => {
+    localStorage.setItem(K.pool, JSON.stringify([p("A")]));
+    let calls = 0;
+    const engine = new Engine({
+      store: localStorageStore(),
+      fetchFeatured: async () => {
+        calls++;
+        return [];
+      },
+      now: () => new Date("2026-12-09T08:00:00Z"),
+      rng: () => 0,
+    });
+    const piece = engine.peekDaily(settings);
+    expect(piece.id).toBe("A");
+    expect(calls).toBe(0);
+    expect(JSON.parse(localStorage.getItem(K.seen)!)).toContain("A");
+  });
+
+  test("peekDaily on an empty pool throws NoContentError", () => {
+    const { engine } = engineWith({});
+    expect(() => engine.peekDaily(settings)).toThrow(NoContentError);
+  });
+
+  test("daily still refills then returns", async () => {
+    let calls = 0;
+    const { engine } = engineWith({
+      fetchFeatured: async () => {
+        calls++;
+        return [p("A")];
+      },
+    });
+    const a = await engine.daily(settings);
+    expect(a.id).toBe("A");
+    expect(calls).toBe(1);
+  });
 });

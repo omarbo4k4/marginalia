@@ -17,6 +17,10 @@ export interface EngineDeps {
   fetchFeatured: (lang: Lang, date: Date) => Promise<Piece[]>;
   now: () => Date;
   rng: () => number;
+  /** Storage key for the piece pool (default K.pool). */
+  poolKey?: string;
+  /** Storage key for the daily record (default "marginalia.daily"). */
+  dailyKey?: string;
 }
 
 interface DailyRecord {
@@ -27,13 +31,18 @@ interface DailyRecord {
 const POOL_MIN = 4;
 
 export class Engine {
-  constructor(private deps: EngineDeps) {}
+  private poolKey: string;
+  private dailyKey: string;
+  constructor(private deps: EngineDeps) {
+    this.poolKey = deps.poolKey ?? K.pool;
+    this.dailyKey = deps.dailyKey ?? "marginalia.daily";
+  }
 
   private pool(): Piece[] {
-    return this.deps.store.getJSON<Piece[]>(K.pool, []);
+    return this.deps.store.getJSON<Piece[]>(this.poolKey, []);
   }
   private setPool(pool: Piece[]): void {
-    this.deps.store.setJSON(K.pool, pool);
+    this.deps.store.setJSON(this.poolKey, pool);
   }
   private seen(): string[] {
     return this.deps.store.getJSON<string[]>(K.seen, []);
@@ -60,7 +69,7 @@ export class Engine {
 
   /** Ensure the pool holds enough interesting pieces; refill from the source.
    *  On fetch failure, keep whatever the pool already has. */
-  private async ensurePool(lang: Lang): Promise<void> {
+  async refill(lang: Lang): Promise<void> {
     const unseen = this.pool().filter(
       (p) => p.lang === lang && isInteresting(p) && !this.seen().includes(p.id),
     );
@@ -101,15 +110,22 @@ export class Engine {
     return interesting[0];
   }
 
-  async daily(settings: Settings): Promise<Piece> {
+  private existingDaily(settings: Settings): Piece | undefined {
+    const lang = settings.lang;
+    const rec = this.deps.store.getJSON<DailyRecord | null>(this.dailyKey, null);
+    if (rec && rec.day === this.dayKey() && rec.ids[lang]) {
+      return this.pool().find((p) => p.id === rec.ids[lang] && p.lang === lang);
+    }
+    return undefined;
+  }
+
+  /** Today's piece from the current pool only (no fetching). */
+  peekDaily(settings: Settings): Piece {
+    const existing = this.existingDaily(settings);
+    if (existing) return this.shaped(existing, settings);
     const today = this.dayKey();
     const lang = settings.lang;
-    const rec = this.deps.store.getJSON<DailyRecord | null>("marginalia.daily", null);
-    if (rec && rec.day === today && rec.ids[lang]) {
-      const existing = this.pool().find((p) => p.id === rec.ids[lang] && p.lang === lang);
-      if (existing) return this.shaped(existing, settings);
-    }
-    await this.ensurePool(lang);
+    const rec = this.deps.store.getJSON<DailyRecord | null>(this.dailyKey, null);
     const piece = this.select(settings);
     if (!piece) throw new NoContentError();
     // Grounding is guaranteed for free mode (shown text is a prefix of the
@@ -120,16 +136,29 @@ export class Engine {
     }
     const ids = rec && rec.day === today ? rec.ids : {};
     ids[lang] = piece.id;
-    this.deps.store.setJSON("marginalia.daily", { day: today, ids });
+    this.deps.store.setJSON(this.dailyKey, { day: today, ids });
     this.markSeen(piece.id);
     return this.shaped(piece, settings);
   }
 
-  async another(settings: Settings): Promise<Piece> {
-    await this.ensurePool(settings.lang);
+  /** Another piece from the current pool only (no fetching). */
+  peekAnother(settings: Settings): Piece {
     const chosen = this.select(settings);
     if (!chosen) throw new NoContentError();
     this.markSeen(chosen.id);
     return this.shaped(chosen, settings);
+  }
+
+  async daily(settings: Settings): Promise<Piece> {
+    // Today's recorded piece is served without any refill, as before.
+    const existing = this.existingDaily(settings);
+    if (existing) return this.shaped(existing, settings);
+    await this.refill(settings.lang);
+    return this.peekDaily(settings);
+  }
+
+  async another(settings: Settings): Promise<Piece> {
+    await this.refill(settings.lang);
+    return this.peekAnother(settings);
   }
 }

@@ -9,6 +9,7 @@ export const K = {
   settings: "marginalia.settings",
   seen: "marginalia.seen",
   pool: "marginalia.pool",
+  aiPool: "marginalia.ai.pool",
   aiUsage: "marginalia.ai.usage",
 } as const;
 
