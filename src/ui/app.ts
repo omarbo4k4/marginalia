@@ -2,6 +2,8 @@ import { DEFAULT_SETTINGS, type Lang, type Piece, type Settings } from "../types
 import { K, type Storage } from "../store/storage";
 import { dir, t } from "../i18n/strings";
 import { buildCard, buildSettings } from "./card";
+import { tauriBridge, type AiBridge } from "../ai/bridge";
+import { estimateCostUSD, usageToday } from "../ai/usage";
 
 /** What the UI needs from the content layer (Engine implements this). */
 export interface ContentSource {
@@ -16,6 +18,7 @@ export interface AppDeps {
   store: Storage;
   explore?: (topic: string, settings: Settings) => Promise<Piece[]>;
   now?: () => Date;
+  bridge?: AiBridge;
 }
 
 export async function mountApp(root: HTMLElement, deps: AppDeps): Promise<void> {
@@ -29,11 +32,23 @@ export async function mountApp(root: HTMLElement, deps: AppDeps): Promise<void> 
   let showSettings = false;
   let error = false;
   let lastDailyDay = "";
+  let cliDetected = false;
 
+  const bridge = deps.bridge ?? tauriBridge();
+  const CAP_STEP = 10;
   const persist = () => deps.store.setJSON(K.settings, settings);
   const dayKey = () => now().toISOString().slice(0, 10);
   const inTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
   if (inTauri) root.classList.add("tauri");
+
+  function usageSummary() {
+    const u = usageToday(deps.store, now());
+    return {
+      searches: u.searches,
+      tokens: u.inputTokens + u.outputTokens,
+      costUSD: Math.round(estimateCostUSD(u, settings.ai.model) * 100) / 100,
+    };
+  }
 
   function render(): void {
     const s = t(settings.lang);
@@ -45,7 +60,11 @@ export async function mountApp(root: HTMLElement, deps: AppDeps): Promise<void> 
     }
     root.innerHTML =
       buildCard(current, settings, s, now()) +
-      (showSettings ? buildSettings(settings, s) : "");
+      (showSettings ? buildSettings(settings, s, usageSummary()) : "");
+    // Only offer the CLI connection when a `claude` CLI was actually detected.
+    if (showSettings && !cliDetected) {
+      root.querySelector('[data-action="ai-connect-cli"]')?.remove();
+    }
   }
 
   async function load(fn: () => Promise<Piece>): Promise<void> {
@@ -116,7 +135,51 @@ export async function mountApp(root: HTMLElement, deps: AppDeps): Promise<void> 
       case "settings":
         showSettings = !showSettings;
         render();
+        if (showSettings) {
+          void bridge.detect().then(
+            (found) => {
+              cliDetected = found;
+              if (showSettings) render();
+            },
+            () => {},
+          );
+        }
         break;
+      case "ai-toggle":
+        settings.ai = { ...settings.ai, enabled: !settings.ai.enabled };
+        persist();
+        if (settings.ai.enabled) deps.engine.warm?.(settings);
+        render();
+        void loadDaily();
+        break;
+      case "ai-connect-cli":
+        settings.ai = { ...settings.ai, connection: "cli" };
+        persist();
+        render();
+        break;
+      case "ai-connect-api": {
+        const value = (root.querySelector("#ai-key-input") as HTMLInputElement | null)?.value ?? "";
+        if (!value) break;
+        void (async () => {
+          try {
+            await bridge.keychainSet(value);
+          } catch {
+            return;
+          }
+          settings.ai = { ...settings.ai, connection: "api" };
+          persist();
+          render();
+        })();
+        break;
+      }
+      case "ai-cap-dec":
+      case "ai-cap-inc": {
+        const delta = action === "ai-cap-inc" ? CAP_STEP : -CAP_STEP;
+        settings.ai = { ...settings.ai, dailyCap: Math.max(0, settings.ai.dailyCap + delta) };
+        persist();
+        render();
+        break;
+      }
       case "close":
         if (inTauri) {
           void (async () => {
@@ -178,4 +241,5 @@ export async function mountApp(root: HTMLElement, deps: AppDeps): Promise<void> 
   });
 
   await loadDaily();
+  deps.engine.warm?.(settings);
 }
