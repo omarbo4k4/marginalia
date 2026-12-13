@@ -9,6 +9,7 @@ export const K = {
   settings: "marginalia.settings",
   seen: "marginalia.seen",
   pool: "marginalia.pool",
+  aiUsage: "marginalia.ai.usage",
 } as const;
 
 export function localStorageStore(): Storage {
