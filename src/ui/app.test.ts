@@ -2,6 +2,23 @@ import { beforeEach, describe, expect, test } from "vitest";
 import { DEFAULT_SETTINGS, type Lang, type Piece, type Settings } from "../types";
 import { K, localStorageStore } from "../store/storage";
 import { mountApp } from "./app";
+import type { AiBridge } from "../ai/bridge";
+
+function fakeBridge(over: Partial<AiBridge> = {}): AiBridge & { keys: string[] } {
+  const keys: string[] = [];
+  return {
+    keys,
+    detect: async () => true,
+    askCli: async () => "",
+    askApi: async () => "",
+    fetchUrlText: async () => "",
+    keychainSet: async (k: string) => void keys.push(k),
+    keychainHas: async () => false,
+    keychainClear: async () => {},
+    ...over,
+  };
+}
+
 
 function piece(id: string, genre: string, lang: Lang): Piece {
   return {
@@ -118,5 +135,95 @@ describe("mountApp", () => {
     (root.querySelector('[data-action="lang-ar"]') as HTMLElement).click();
     await settle();
     expect((root.querySelector(".page") as HTMLElement).getAttribute("dir")).toBe("rtl");
+  });
+
+  test("ai-toggle enables AI mode, persists it and warms the engine", async () => {
+    const root = document.createElement("div");
+    let warmed = 0;
+    const engine = { ...fakeEngine(), warm: () => void warmed++ };
+    await mountApp(root, { engine, store: localStorageStore(), bridge: fakeBridge() });
+    (root.querySelector('[data-action="settings"]') as HTMLElement).click();
+    await settle();
+    const before = warmed;
+    (root.querySelector('[data-action="ai-toggle"]') as HTMLElement).click();
+    await settle();
+    const saved = localStorageStore().getJSON<Settings>(K.settings, DEFAULT_SETTINGS);
+    expect(saved.ai.enabled).toBe(true);
+    expect(warmed).toBe(before + 1);
+  });
+
+  test("ai-connect-api stores the key in the keychain only, never in settings", async () => {
+    const root = document.createElement("div");
+    const bridge = fakeBridge();
+    await mountApp(root, { engine: fakeEngine(), store: localStorageStore(), bridge });
+    (root.querySelector('[data-action="settings"]') as HTMLElement).click();
+    await settle();
+    (root.querySelector("#ai-key-input") as HTMLInputElement).value = "sk-secret-123";
+    (root.querySelector('[data-action="ai-connect-api"]') as HTMLElement).click();
+    await settle();
+    expect(bridge.keys).toEqual(["sk-secret-123"]);
+    const saved = localStorageStore().getJSON<Settings>(K.settings, DEFAULT_SETTINGS);
+    expect(saved.ai.connection).toBe("api");
+    expect(JSON.stringify(localStorage)).not.toContain("sk-secret-123");
+  });
+
+  test("Explore shows a searching state while the search is in flight (I3)", async () => {
+    const root = document.createElement("div");
+    let resolve!: (v: Piece[]) => void;
+    const exploreFn = () => new Promise<Piece[]>((r) => (resolve = r));
+    await mountApp(root, { engine: fakeEngine(), store: localStorageStore(), explore: exploreFn });
+    (root.querySelector('[data-action="explore-toggle"]') as HTMLElement).click();
+    const input = root.querySelector("#explore-input") as HTMLInputElement;
+    input.value = "octopus";
+    input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    await settle();
+    expect(root.querySelector("[data-explore].searching")).not.toBeNull();
+    resolve([piece("topic-1", "Topic", "en")]);
+    await settle();
+    expect(root.querySelector("[data-explore].searching")).toBeNull();
+  });
+
+  test("ai-disconnect resets connection to null and clears the stored key (I5)", async () => {
+    const root = document.createElement("div");
+    const store = localStorageStore();
+    store.setJSON(K.settings, {
+      ...DEFAULT_SETTINGS,
+      ai: { ...DEFAULT_SETTINGS.ai, enabled: true, connection: "api" },
+    });
+    let cleared = 0;
+    const bridge = fakeBridge({ keychainHas: async () => true, keychainClear: async () => void cleared++ });
+    await mountApp(root, { engine: fakeEngine(), store, bridge });
+    (root.querySelector('[data-action="settings"]') as HTMLElement).click();
+    await settle();
+    (root.querySelector('[data-action="ai-disconnect"]') as HTMLElement).click();
+    await settle();
+    const saved = localStorageStore().getJSON<Settings>(K.settings, DEFAULT_SETTINGS);
+    expect(saved.ai.connection).toBeNull();
+    expect(cleared).toBe(1);
+  });
+
+  test("an API connection with no stored key re-prompts to connect (I2)", async () => {
+    const root = document.createElement("div");
+    const store = localStorageStore();
+    store.setJSON(K.settings, {
+      ...DEFAULT_SETTINGS,
+      ai: { ...DEFAULT_SETTINGS.ai, enabled: true, connection: "api" },
+    });
+    const bridge = fakeBridge({ keychainHas: async () => false });
+    await mountApp(root, { engine: fakeEngine(), store, bridge });
+    (root.querySelector('[data-action="settings"]') as HTMLElement).click();
+    await settle();
+    expect(root.querySelector("#ai-key-input")).not.toBeNull();
+  });
+
+  test("ai-cap-inc/dec adjust the daily cap and clamp at zero", async () => {
+    const root = document.createElement("div");
+    await mountApp(root, { engine: fakeEngine(), store: localStorageStore(), bridge: fakeBridge() });
+    (root.querySelector('[data-action="settings"]') as HTMLElement).click();
+    await settle();
+    (root.querySelector('[data-action="ai-cap-inc"]') as HTMLElement).click();
+    expect(localStorageStore().getJSON<Settings>(K.settings, DEFAULT_SETTINGS).ai.dailyCap).toBe(60);
+    for (let i = 0; i < 10; i++) (root.querySelector('[data-action="ai-cap-dec"]') as HTMLElement).click();
+    expect(localStorageStore().getJSON<Settings>(K.settings, DEFAULT_SETTINGS).ai.dailyCap).toBe(0);
   });
 });

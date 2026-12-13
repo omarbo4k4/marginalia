@@ -9,4 +9,8 @@ describe("DEFAULT_SETTINGS", () => {
     expect(DEFAULT_SETTINGS.interests).toEqual([]);
     expect(DEFAULT_SETTINGS.theme).toBe("light");
   });
+
+  test("AI mode is off and unconnected by default", () => {
+    expect(DEFAULT_SETTINGS.ai).toEqual({ enabled: false, connection: null, model: "sonnet", dailyCap: 50 });
+  });
 });

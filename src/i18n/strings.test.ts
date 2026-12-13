@@ -14,4 +14,20 @@ describe("i18n", () => {
   test("Arabic pulls from the Arabic Wikipedia host", () => {
     expect(wikiHost("ar")).toContain("ar.wikipedia.org");
   });
+
+  const aiKeys = [
+    "aiOn","aiOff","aiConnectCli","aiConnectApi","aiApiKeyPlaceholder",
+    "aiDisclaimerApi","aiDisclaimerCli","aiUsageLabel","aiSearchesLabel",
+    "aiTokensLabel","aiEstCostLabel","aiCapLabel","aiFreePickNote",
+  ] as const;
+
+  test.each(aiKeys)("AI key %s is non-empty in both languages", (k) => {
+    expect(t("en")[k].length).toBeGreaterThan(0);
+    expect(t("ar")[k].length).toBeGreaterThan(0);
+  });
+
+  test("aiModeDesc no longer says coming soon", () => {
+    expect(t("en").aiModeDesc).not.toMatch(/coming soon/i);
+    expect(t("ar").aiModeDesc).not.toContain("قريبًا");
+  });
 });

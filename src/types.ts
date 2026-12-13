@@ -15,6 +15,19 @@ export interface Piece {
   sourceName: string;
   sourceUrl: string;
   sourceExtract: string;
+  /** Where the piece came from. Absent means "free" (legacy/free mode). */
+  origin?: "ai" | "free";
+  /** Verbatim quote from the source backing an AI-written piece. */
+  quote?: string;
+}
+
+export type AiModel = "sonnet" | "haiku";
+
+export interface AiSettings {
+  enabled: boolean;
+  connection: "cli" | "api" | null;
+  model: AiModel;
+  dailyCap: number;
 }
 
 export interface Settings {
@@ -23,6 +36,7 @@ export interface Settings {
   length: LengthPref;
   interests: string[];
   theme: Theme;
+  ai: AiSettings;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -31,4 +45,5 @@ export const DEFAULT_SETTINGS: Settings = {
   length: "paragraph",
   interests: [],
   theme: "light",
+  ai: { enabled: false, connection: null, model: "sonnet", dailyCap: 50 },
 };

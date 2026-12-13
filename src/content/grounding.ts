@@ -1,5 +1,6 @@
 function normalize(s: string): string {
   return s
+    .normalize("NFC")
     .replace(/…/g, " ")
     .replace(/\.\.\./g, " ")
     .replace(/\s+/g, " ")
