@@ -15,6 +15,19 @@ export interface Dict {
   learnInterestsDesc: string;
   aiMode: string;
   aiModeDesc: string;
+  aiOn: string;
+  aiOff: string;
+  aiConnectCli: string;
+  aiConnectApi: string;
+  aiApiKeyPlaceholder: string;
+  aiDisclaimerApi: string;
+  aiDisclaimerCli: string;
+  aiUsageLabel: string;
+  aiSearchesLabel: string;
+  aiTokensLabel: string;
+  aiEstCostLabel: string;
+  aiCapLabel: string;
+  aiFreePickNote: string;
   connect: string;
   lengthLabel: string;
   lengthShort: string;
@@ -44,7 +57,20 @@ const EN: Dict = {
     "Leans toward the genres you star. Turn off any time for a pure surprise.",
   aiMode: "AI mode — search the whole web",
   aiModeDesc:
-    "Coming soon. Connect your own Claude to let it search wider — always cited, never invented.",
+    "Connect your own Claude to search the web for you — always cited and re-checked, never invented.",
+  aiOn: "AI on",
+  aiOff: "AI off",
+  aiConnectCli: "Use my Claude",
+  aiConnectApi: "Connect with an API key",
+  aiApiKeyPlaceholder: "Paste your API key",
+  aiDisclaimerApi: "Using an API key spends real money — roughly 1–2¢ per card, billed to your account.",
+  aiDisclaimerCli: "Uses your Claude plan's allowance — no extra charge.",
+  aiUsageLabel: "AI usage",
+  aiSearchesLabel: "Searches",
+  aiTokensLabel: "Tokens",
+  aiEstCostLabel: "Est. cost",
+  aiCapLabel: "Monthly cap",
+  aiFreePickNote: "A free pick — your Claude was unreachable.",
   connect: "Connect",
   lengthLabel: "How much to show",
   lengthShort: "A few lines",
@@ -74,7 +100,20 @@ const AR: Dict = {
     "يميل إلى التصنيفات التي تضع لها نجمة. أوقفه متى شئت لمفاجأة خالصة.",
   aiMode: "وضع الذكاء الاصطناعي — ابحث في كل الويب",
   aiModeDesc:
-    "قريبًا. اربط حساب Claude الخاص بك ليبحث أوسع — دائمًا موثّق، ولا يُختلق أبدًا.",
+    "اربط حساب Claude الخاص بك ليبحث لك في الويب — دائمًا موثّق ومُعاد التحقق منه، ولا يُختلق أبدًا.",
+  aiOn: "الذكاء الاصطناعي مفعّل",
+  aiOff: "الذكاء الاصطناعي متوقف",
+  aiConnectCli: "استخدم Claude الخاص بي",
+  aiConnectApi: "اربط بمفتاح API",
+  aiApiKeyPlaceholder: "الصق مفتاح API هنا",
+  aiDisclaimerApi: "استخدام مفتاح API يكلّف مالًا حقيقيًا — نحو سنت إلى سنتين لكل بطاقة، يُحتسب على حسابك.",
+  aiDisclaimerCli: "يستخدم حصة اشتراكك في Claude — دون أي رسوم إضافية.",
+  aiUsageLabel: "استخدام الذكاء الاصطناعي",
+  aiSearchesLabel: "عمليات البحث",
+  aiTokensLabel: "الرموز",
+  aiEstCostLabel: "التكلفة التقديرية",
+  aiCapLabel: "الحد الشهري",
+  aiFreePickNote: "اختيار مجاني — تعذّر الوصول إلى Claude الخاص بك.",
   connect: "اربط",
   lengthLabel: "مقدار ما يُعرض",
   lengthShort: "بضعة أسطر",
