@@ -27,13 +27,16 @@ describe("buildCard proof + free pick", () => {
   test("no .proof without quote", () => {
     expect(dom(buildCard(base, DEFAULT_SETTINGS, s, now)).querySelector(".proof")).toBeNull();
   });
-  test("free-pick when ai enabled and not ai origin", () => {
-    const d = dom(buildCard(base, withAi({ enabled: true }), s, now));
+  test("free-pick when ai enabled, connected and not ai origin", () => {
+    const d = dom(buildCard(base, withAi({ enabled: true, connection: "cli" }), s, now));
     expect(d.querySelector(".free-pick")?.textContent).toContain(s.aiFreePickNote);
   });
   test("no free-pick for ai origin or ai disabled", () => {
-    expect(dom(buildCard({ ...base, origin: "ai" }, withAi({ enabled: true }), s, now)).querySelector(".free-pick")).toBeNull();
+    expect(dom(buildCard({ ...base, origin: "ai" }, withAi({ enabled: true, connection: "cli" }), s, now)).querySelector(".free-pick")).toBeNull();
     expect(dom(buildCard(base, DEFAULT_SETTINGS, s, now)).querySelector(".free-pick")).toBeNull();
+  });
+  test("no free-pick when AI is enabled but never connected (M3)", () => {
+    expect(dom(buildCard(base, withAi({ enabled: true, connection: null }), s, now)).querySelector(".free-pick")).toBeNull();
   });
 });
 
@@ -63,5 +66,20 @@ describe("buildSettings AI section", () => {
     const txt = dom(buildSettings(withAi({ connection: "cli" }), s)).textContent!;
     expect(txt).toContain(s.aiDisclaimerCli);
     expect(txt).not.toContain(s.aiDisclaimerApi);
+  });
+  test("api connection with no stored key shows the key input, not the pill (I2)", () => {
+    const d = dom(buildSettings(withAi({ connection: "api" }), s, undefined, false));
+    expect(d.querySelector("#ai-key-input")).not.toBeNull();
+    expect(d.querySelector('[data-action="ai-connect-api"]')).not.toBeNull();
+    expect(d.querySelector(".pill")).toBeNull();
+  });
+  test("api connection with a stored key shows the pill, not the input (I2)", () => {
+    const d = dom(buildSettings(withAi({ connection: "api" }), s, undefined, true));
+    expect(d.querySelector(".pill")).not.toBeNull();
+    expect(d.querySelector("#ai-key-input")).toBeNull();
+  });
+  test("connected state offers a disconnect control (I5)", () => {
+    const d = dom(buildSettings(withAi({ connection: "cli" }), s));
+    expect(d.querySelector('[data-action="ai-disconnect"]')).not.toBeNull();
   });
 });

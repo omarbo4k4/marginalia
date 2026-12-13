@@ -28,6 +28,9 @@ export interface Dict {
   aiEstCostLabel: string;
   aiCapLabel: string;
   aiFreePickNote: string;
+  aiReconnectNote: string;
+  aiDisconnect: string;
+  exploreSearching: string;
   connect: string;
   lengthLabel: string;
   lengthShort: string;
@@ -71,6 +74,9 @@ const EN: Dict = {
   aiEstCostLabel: "Est. cost",
   aiCapLabel: "Daily cap",
   aiFreePickNote: "A free pick — your Claude was unreachable.",
+  aiReconnectNote: "No stored key found — connect again to turn AI back on.",
+  aiDisconnect: "Disconnect",
+  exploreSearching: "Searching…",
   connect: "Connect",
   lengthLabel: "How much to show",
   lengthShort: "A few lines",
@@ -114,6 +120,9 @@ const AR: Dict = {
   aiEstCostLabel: "التكلفة التقديرية",
   aiCapLabel: "الحد اليومي",
   aiFreePickNote: "اختيار مجاني — تعذّر الوصول إلى Claude الخاص بك.",
+  aiReconnectNote: "لا يوجد مفتاح محفوظ — أعد الربط لتفعيل الذكاء الاصطناعي من جديد.",
+  aiDisconnect: "قطع الاتصال",
+  exploreSearching: "جارٍ البحث…",
   connect: "اربط",
   lengthLabel: "مقدار ما يُعرض",
   lengthShort: "بضعة أسطر",

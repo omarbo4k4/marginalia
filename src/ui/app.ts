@@ -33,6 +33,8 @@ export async function mountApp(root: HTMLElement, deps: AppDeps): Promise<void> 
   let error = false;
   let lastDailyDay = "";
   let cliDetected = false;
+  let apiKeyPresent = false;
+  let searching = false;
 
   const bridge = deps.bridge ?? tauriBridge();
   const CAP_STEP = 10;
@@ -60,11 +62,38 @@ export async function mountApp(root: HTMLElement, deps: AppDeps): Promise<void> 
     }
     root.innerHTML =
       buildCard(current, settings, s, now()) +
-      (showSettings ? buildSettings(settings, s, usageSummary()) : "");
+      (showSettings ? buildSettings(settings, s, usageSummary(), apiKeyPresent) : "");
     // Only offer the CLI connection when a `claude` CLI was actually detected.
     if (showSettings && !cliDetected) {
       root.querySelector('[data-action="ai-connect-cli"]')?.remove();
     }
+    // While an Explore search is in flight, surface a lightweight "searching…"
+    // state so the (now timeout-bounded) wait has visible feedback.
+    if (searching) {
+      const box = root.querySelector("[data-explore]");
+      box?.classList.add("open", "searching");
+      const hint = box?.querySelector(".hint");
+      if (hint) hint.textContent = s.exploreSearching;
+    }
+  }
+
+  // Refresh connection state shown in settings: whether a `claude` CLI is
+  // present and whether an API key is actually stored (I2/I4).
+  function refreshConnectState(): void {
+    void bridge.detect().then(
+      (found) => {
+        cliDetected = found;
+        if (showSettings) render();
+      },
+      () => {},
+    );
+    void bridge.keychainHas().then(
+      (has) => {
+        apiKeyPresent = has;
+        if (showSettings) render();
+      },
+      () => {},
+    );
   }
 
   async function load(fn: () => Promise<Piece>): Promise<void> {
@@ -135,20 +164,23 @@ export async function mountApp(root: HTMLElement, deps: AppDeps): Promise<void> 
       case "settings":
         showSettings = !showSettings;
         render();
-        if (showSettings) {
-          void bridge.detect().then(
-            (found) => {
-              cliDetected = found;
-              if (showSettings) render();
-            },
-            () => {},
-          );
-        }
+        if (showSettings) refreshConnectState();
         break;
       case "ai-toggle":
         settings.ai = { ...settings.ai, enabled: !settings.ai.enabled };
         persist();
-        if (settings.ai.enabled) deps.engine.warm?.(settings);
+        if (settings.ai.enabled) {
+          deps.engine.warm?.(settings);
+          // Enabling with no connection must prompt to connect, never silently
+          // serve free (spec §7.5) — open settings and surface the controls.
+          if (settings.ai.connection === null) {
+            showSettings = true;
+            render();
+            refreshConnectState();
+            void loadDaily();
+            break;
+          }
+        }
         render();
         void loadDaily();
         break;
@@ -167,9 +199,20 @@ export async function mountApp(root: HTMLElement, deps: AppDeps): Promise<void> 
             return;
           }
           settings.ai = { ...settings.ai, connection: "api" };
+          apiKeyPresent = true;
           persist();
           render();
         })();
+        break;
+      }
+      case "ai-disconnect": {
+        const was = settings.ai.connection;
+        settings.ai = { ...settings.ai, connection: null };
+        apiKeyPresent = false;
+        persist();
+        // A stored key is only cleared for the API path; the CLI path stores none.
+        if (was === "api") void bridge.keychainClear().catch(() => {});
+        render();
         break;
       }
       case "ai-cap-dec":
@@ -224,6 +267,8 @@ export async function mountApp(root: HTMLElement, deps: AppDeps): Promise<void> 
     const target = ke.target as HTMLElement;
     if (target.id === "explore-input" && ke.key === "Enter" && deps.explore) {
       const topic = (target as HTMLInputElement).value;
+      searching = true;
+      render();
       void (async () => {
         try {
           const results = await deps.explore!(topic, settings);
@@ -234,6 +279,8 @@ export async function mountApp(root: HTMLElement, deps: AppDeps): Promise<void> 
           }
         } catch {
           error = true;
+        } finally {
+          searching = false;
         }
         render();
       })();

@@ -46,7 +46,7 @@ export function buildCard(
         <p class="greeting">${esc(s.greeting)}</p>
         <p class="fact">${factHtml}</p>
         ${piece.quote ? `<p class="proof">“${esc(piece.quote)}”</p>` : ""}
-        ${settings.ai.enabled && piece.origin !== "ai" ? `<p class="free-pick">${esc(s.aiFreePickNote)}</p>` : ""}
+        ${settings.ai.enabled && settings.ai.connection !== null && piece.origin !== "ai" ? `<p class="free-pick">${esc(s.aiFreePickNote)}</p>` : ""}
       </div>
       <div class="foot">
         <div class="source">
@@ -100,16 +100,22 @@ export function buildSettings(
   settings: Settings,
   s: Dict,
   usage: { searches: number; tokens: number; costUSD: number } = { searches: 0, tokens: 0, costUSD: 0 },
+  apiKeyPresent?: boolean,
 ): string {
   const ai = settings.ai;
-  const connect =
-    ai.connection === null
-      ? `<div class="ai-connect">
+  // Show the not-connected controls when there is no connection, or when the
+  // API path claims to be connected but the keychain has no stored key — an
+  // "API ✓" pill with no key would silently serve free forever (I2).
+  const needsConnect =
+    ai.connection === null || (ai.connection === "api" && apiKeyPresent === false);
+  const connect = needsConnect
+    ? `<div class="ai-connect">
           <button class="btn" data-action="ai-connect-cli">${esc(s.aiConnectCli)}</button>
           <input id="ai-key-input" type="password" placeholder="${esc(s.aiApiKeyPlaceholder)}" />
           <button class="btn" data-action="ai-connect-api">${esc(s.aiConnectApi)}</button>
+          ${ai.connection === "api" ? `<p class="desc ai-reconnect">${esc(s.aiReconnectNote)}</p>` : ""}
         </div>`
-      : `<div class="ai-connect"><span class="pill">${esc(ai.connection === "cli" ? s.aiConnectCli : s.aiConnectApi)} ✓</span></div>`;
+    : `<div class="ai-connect"><span class="pill">${esc(ai.connection === "cli" ? s.aiConnectCli : s.aiConnectApi)} ✓</span><button class="btn ai-disconnect" data-action="ai-disconnect">${esc(s.aiDisconnect)}</button></div>`;
   const disclaimer = ai.connection === "cli" ? s.aiDisclaimerCli : s.aiDisclaimerApi;
   const aiSection = `<div class="row ai-section">
         <div class="row-head">

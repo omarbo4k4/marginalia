@@ -350,6 +350,12 @@ body[dir="rtl"] { font-family: "IBM Plex Sans Arabic", system-ui, sans-serif; }
   padding: 4px 12px;
 }
 .ai-disclaimer { font-style: italic; }
+/* Disconnect sits beside the connected pill; quieter than the connect buttons. */
+.ai-disconnect { color: var(--ink-soft); }
+/* Shown when connection:"api" is stored but the keychain has no key. */
+.ai-reconnect { flex-basis: 100%; margin: 6px 0 0; font-style: italic; }
+/* Explore feedback while a (timeout-bounded) search is in flight. */
+[data-explore].searching .hint { font-style: italic; color: var(--red); }
 .ai-usage {
   display: flex;
   align-items: baseline;
