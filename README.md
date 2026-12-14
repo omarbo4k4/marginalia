@@ -81,13 +81,36 @@ morning; turn it off from your OS login-items if you prefer.
 > signing (Apple ~$99/yr, a Windows cert) can be added later without changing
 > the build.
 
+## AI mode (optional)
+
+By default Marginalia draws from Wikipedia's free feeds. Turn on **AI mode** in
+Settings to instead have **your own Claude** search the whole web for the daily
+card, *Another*, and *Explore* — a far wider well of knowledge, in any language.
+
+Connect it one of two ways:
+
+- **Use my Claude** — Marginalia calls the `claude` CLI already signed in on your
+  machine (no extra cost beyond your existing plan).
+- **API key** — paste an Anthropic API key (pay-per-search). The key is stored in
+  your **OS keychain only** — never written to a file, never logged, and sent
+  nowhere but `api.anthropic.com`.
+
+The promise above still holds in full: every AI-sourced card is **grounded and
+cited**. Claude returns a fact with a source URL and an exact quote; Marginalia
+re-fetches the page and verifies the quote appears there verbatim, from a
+reputable source, before the card is ever shown. AI mode can be switched off at
+any time, and a daily usage cap keeps spending predictable.
+
 ## What's next
 
-- **AI mode:** connect your own Claude to search the whole web — still strictly
-  cited, still grounded, never invented.
 - **Later:** "dig deeper" chat on a piece, and selectable themes.
 
 ## Design
 
 See `docs/2026-12-09-marginalia-design.md` (design) and
 `docs/superpowers/plans/2026-12-09-marginalia-v1.md` (this build's plan).
+
+## License
+
+[MIT](LICENSE) © Omar Ali. Free to use, modify, and redistribute — keep the
+copyright notice and you're set.

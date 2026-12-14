@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "description": "One interesting, real, cited thing to learn each day.",
+  "license": "MIT",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
