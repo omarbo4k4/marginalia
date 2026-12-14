@@ -30,6 +30,14 @@ export interface Dict {
   aiFreePickNote: string;
   aiReconnectNote: string;
   aiDisconnect: string;
+  aiConnected: string;
+  aiCliNotFound: string;
+  aiGuideInstall: string;
+  aiGuidePath: string;
+  aiTestCli: string;
+  aiCliPathPlaceholder: string;
+  aiSetCliPath: string;
+  aiSourceClaude: string;
   exploreSearching: string;
   connect: string;
   lengthLabel: string;
@@ -76,6 +84,14 @@ const EN: Dict = {
   aiFreePickNote: "A free pick — your Claude was unreachable.",
   aiReconnectNote: "No stored key found — connect again to turn AI back on.",
   aiDisconnect: "Disconnect",
+  aiConnected: "Connected · using your Claude",
+  aiCliNotFound: "Claude CLI not found",
+  aiGuideInstall: "Install Claude Code",
+  aiGuidePath: "If it's installed, make sure `claude` is on your PATH — or set the path below.",
+  aiTestCli: "Test again",
+  aiCliPathPlaceholder: "Path to the claude binary",
+  aiSetCliPath: "Use this path",
+  aiSourceClaude: "from your Claude · web",
   exploreSearching: "Searching…",
   connect: "Connect",
   lengthLabel: "How much to show",
@@ -122,6 +138,14 @@ const AR: Dict = {
   aiFreePickNote: "اختيار مجاني — تعذّر الوصول إلى Claude الخاص بك.",
   aiReconnectNote: "لا يوجد مفتاح محفوظ — أعد الربط لتفعيل الذكاء الاصطناعي من جديد.",
   aiDisconnect: "قطع الاتصال",
+  aiConnected: "متصل · يستخدم Claude الخاص بك",
+  aiCliNotFound: "تعذّر العثور على أداة Claude",
+  aiGuideInstall: "ثبّت Claude Code",
+  aiGuidePath: "إن كان مثبّتًا، فتأكّد أن `claude` ضمن مسار PATH — أو حدّد المسار أدناه.",
+  aiTestCli: "أعد المحاولة",
+  aiCliPathPlaceholder: "مسار ملف claude التنفيذي",
+  aiSetCliPath: "استخدم هذا المسار",
+  aiSourceClaude: "من Claude الخاص بك · الويب",
   exploreSearching: "جارٍ البحث…",
   connect: "اربط",
   lengthLabel: "مقدار ما يُعرض",

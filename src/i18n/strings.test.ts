@@ -19,6 +19,8 @@ describe("i18n", () => {
     "aiOn","aiOff","aiConnectCli","aiConnectApi","aiApiKeyPlaceholder",
     "aiDisclaimerApi","aiDisclaimerCli","aiUsageLabel","aiSearchesLabel",
     "aiTokensLabel","aiEstCostLabel","aiCapLabel","aiFreePickNote",
+    "aiConnected","aiCliNotFound","aiGuideInstall","aiGuidePath",
+    "aiTestCli","aiCliPathPlaceholder","aiSetCliPath","aiSourceClaude",
   ] as const;
 
   test.each(aiKeys)("AI key %s is non-empty in both languages", (k) => {
