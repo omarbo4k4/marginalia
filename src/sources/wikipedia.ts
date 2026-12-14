@@ -71,6 +71,9 @@ function urlOf(lang: Lang, a: FeedArticle): string {
   return a.content_urls?.desktop?.page ?? articleUrl(lang, a.title ?? "");
 }
 
+/** Cap on-this-day fan-out so History does not flood the pool. */
+const MAX_ON_THIS_DAY = 4;
+
 /** Map a REST featured feed to pieces: tfa→Featured, onthisday→History,
  *  mostread→Popular. Items with no extract pass through (Task 4 filters). */
 export function mapFeatured(json: unknown, lang: Lang): Piece[] {
@@ -82,10 +85,13 @@ export function mapFeatured(json: unknown, lang: Lang): Piece[] {
       piece(lang, "Featured", feed.tfa.title, feed.tfa.extract ?? "", urlOf(lang, feed.tfa)),
     );
   }
+  let history = 0;
   for (const ev of feed.onthisday ?? []) {
+    if (history >= MAX_ON_THIS_DAY) break;
     const p = ev.pages?.[0];
     if (p?.title) {
       out.push(piece(lang, "History", p.title, p.extract ?? "", urlOf(lang, p)));
+      history++;
     }
   }
   for (const a of feed.mostread?.articles ?? []) {

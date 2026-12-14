@@ -19,6 +19,8 @@ export interface Piece {
   origin?: "ai" | "free";
   /** Verbatim quote from the source backing an AI-written piece. */
   quote?: string;
+  /** Optional artwork image (e.g. from The Met); shown above the fact. */
+  imageUrl?: string;
 }
 
 export type AiModel = "sonnet" | "haiku";
@@ -28,6 +30,9 @@ export interface AiSettings {
   connection: "cli" | "api" | null;
   model: AiModel;
   dailyCap: number;
+  /** Optional explicit path to the `claude` binary, when auto-detection
+   *  misses it (e.g. a GUI app with a stripped-down PATH). Not secret. */
+  cliPath?: string;
 }
 
 export interface Settings {

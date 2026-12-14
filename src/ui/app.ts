@@ -2,6 +2,7 @@ import { DEFAULT_SETTINGS, type Lang, type Piece, type Settings } from "../types
 import { K, type Storage } from "../store/storage";
 import { dir, t } from "../i18n/strings";
 import { buildCard, buildSettings } from "./card";
+import { SEED_TOPICS } from "../content/freeSource";
 import { tauriBridge, type AiBridge } from "../ai/bridge";
 import { estimateCostUSD, usageToday } from "../ai/usage";
 
@@ -52,6 +53,27 @@ export async function mountApp(root: HTMLElement, deps: AppDeps): Promise<void> 
     };
   }
 
+  const suggestions = (): string[] =>
+    [...new Set([...settings.interests, ...SEED_TOPICS[settings.lang]])].slice(0, 8);
+
+  async function runExplore(topic: string): Promise<void> {
+    searching = true;
+    render();
+    try {
+      const results = await deps.explore!(topic, settings);
+      if (results.length) {
+        current = results[0];
+        exploreQueue = results.slice(1);
+        error = false;
+      }
+    } catch {
+      error = true;
+    } finally {
+      searching = false;
+    }
+    render();
+  }
+
   function render(): void {
     const s = t(settings.lang);
     root.setAttribute("dir", dir(settings.lang));
@@ -61,8 +83,8 @@ export async function mountApp(root: HTMLElement, deps: AppDeps): Promise<void> 
       return;
     }
     root.innerHTML =
-      buildCard(current, settings, s, now()) +
-      (showSettings ? buildSettings(settings, s, usageSummary(), apiKeyPresent) : "");
+      buildCard(current, settings, s, now(), suggestions()) +
+      (showSettings ? buildSettings(settings, s, usageSummary(), apiKeyPresent, cliDetected) : "");
     // Only offer the CLI connection when a `claude` CLI was actually detected.
     if (showSettings && !cliDetected) {
       root.querySelector('[data-action="ai-connect-cli"]')?.remove();
@@ -80,7 +102,7 @@ export async function mountApp(root: HTMLElement, deps: AppDeps): Promise<void> 
   // Refresh connection state shown in settings: whether a `claude` CLI is
   // present and whether an API key is actually stored (I2/I4).
   function refreshConnectState(): void {
-    void bridge.detect().then(
+    void bridge.detect(settings.ai.cliPath).then(
       (found) => {
         cliDetected = found;
         if (showSettings) render();
@@ -150,13 +172,38 @@ export async function mountApp(root: HTMLElement, deps: AppDeps): Promise<void> 
         }
         break;
       case "star":
-        if (current && !settings.interests.includes(current.genre)) {
-          settings.interests = [...settings.interests, current.genre];
-          deps.engine.addInterest(current.genre);
+        if (current && current.title.trim() && !settings.interests.includes(current.title.trim())) {
+          const term = current.title.trim();
+          settings.interests = [...settings.interests, term];
+          deps.engine.addInterest(term);
           persist();
           render();
         }
         break;
+      case "interest-add": {
+        const input = root.querySelector("#interest-input") as HTMLInputElement | null;
+        const v = input?.value.trim() ?? "";
+        if (v && !settings.interests.includes(v)) {
+          settings.interests = [...settings.interests, v];
+          persist();
+          render();
+        }
+        break;
+      }
+      case "interest-remove": {
+        const term = el?.getAttribute("data-interest");
+        if (term != null) {
+          settings.interests = settings.interests.filter((i) => i !== term);
+          persist();
+          render();
+        }
+        break;
+      }
+      case "explore-topic": {
+        const topic = el?.getAttribute("data-topic");
+        if (topic && deps.explore) void runExplore(topic);
+        break;
+      }
       case "explore-toggle":
         root.querySelector("[data-explore]")?.classList.toggle("open");
         (root.querySelector("#explore-input") as HTMLElement | null)?.focus();
@@ -184,6 +231,17 @@ export async function mountApp(root: HTMLElement, deps: AppDeps): Promise<void> 
         render();
         void loadDaily();
         break;
+      case "ai-test-cli":
+        void bridge.detect(settings.ai.cliPath).then((f) => { cliDetected = f; render(); }, () => {});
+        break;
+      case "ai-set-cli-path": {
+        const input = root.querySelector("#ai-cli-path") as HTMLInputElement | null;
+        const v = (input?.value ?? "").trim();
+        settings.ai = { ...settings.ai, cliPath: v || undefined };
+        persist();
+        void bridge.detect(settings.ai.cliPath).then((f) => { cliDetected = f; render(); }, () => {});
+        break;
+      }
       case "ai-connect-cli":
         settings.ai = { ...settings.ai, connection: "cli" };
         persist();
@@ -266,24 +324,7 @@ export async function mountApp(root: HTMLElement, deps: AppDeps): Promise<void> 
     const ke = e as KeyboardEvent;
     const target = ke.target as HTMLElement;
     if (target.id === "explore-input" && ke.key === "Enter" && deps.explore) {
-      const topic = (target as HTMLInputElement).value;
-      searching = true;
-      render();
-      void (async () => {
-        try {
-          const results = await deps.explore!(topic, settings);
-          if (results.length) {
-            current = results[0];
-            exploreQueue = results.slice(1);
-            error = false;
-          }
-        } catch {
-          error = true;
-        } finally {
-          searching = false;
-        }
-        render();
-      })();
+      void runExplore((target as HTMLInputElement).value);
     }
   });
 

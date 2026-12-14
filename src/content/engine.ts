@@ -161,6 +161,9 @@ export class Engine {
   peekAnother(settings: Settings): Piece {
     const chosen = this.select(settings);
     if (!chosen) throw new NoContentError();
+    if (!isGrounded(shape(chosen.sourceExtract, settings.length), chosen.sourceExtract)) {
+      throw new NoContentError();
+    }
     this.markSeen(chosen.id);
     return this.shaped(chosen, settings);
   }

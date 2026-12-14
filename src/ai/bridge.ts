@@ -6,12 +6,14 @@ export type InvokeFn = <T = unknown>(
 ) => Promise<T>;
 
 export interface AiBridge {
-  detect(): Promise<boolean>;
+  detect(cliPath?: string): Promise<boolean>;
   /** Raw CLI stdout (JSON envelope). */
-  askCli(prompt: string, model: AiModel): Promise<string>;
+  askCli(prompt: string, model: AiModel, cliPath?: string): Promise<string>;
   /** Raw Messages API response JSON. */
   askApi(prompt: string, model: AiModel): Promise<string>;
   fetchUrlText(url: string): Promise<string>;
+  /** Body fetched unmodified (no tag stripping), for XML/JSON APIs without CORS. */
+  fetchUrlRaw(url: string): Promise<string>;
   keychainSet(key: string): Promise<void>;
   keychainHas(): Promise<boolean>;
   keychainClear(): Promise<void>;
@@ -25,10 +27,12 @@ const realInvoke: InvokeFn = async (cmd, args) => {
 
 export function tauriBridge(invokeFn: InvokeFn = realInvoke): AiBridge {
   return {
-    detect: () => invokeFn<boolean>("ai_detect"),
-    askCli: (prompt, model) => invokeFn<string>("ai_ask_cli", { prompt, model }),
+    detect: (cliPath) => invokeFn<boolean>("ai_detect", { cli_path: cliPath }),
+    askCli: (prompt, model, cliPath) =>
+      invokeFn<string>("ai_ask_cli", { prompt, model, cli_path: cliPath }),
     askApi: (prompt, model) => invokeFn<string>("ai_ask_api", { prompt, model }),
     fetchUrlText: (url) => invokeFn<string>("fetch_url_text", { url }),
+    fetchUrlRaw: (url) => invokeFn<string>("fetch_url_raw", { url }),
     keychainSet: (key) => invokeFn<void>("keychain_set", { key }),
     keychainHas: () => invokeFn<boolean>("keychain_has"),
     keychainClear: () => invokeFn<void>("keychain_clear"),

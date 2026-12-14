@@ -19,8 +19,9 @@ export function buildCard(
   settings: Settings,
   s: Dict,
   now: Date,
+  suggestions: string[] = [],
 ): string {
-  const starred = settings.interests.includes(piece.genre);
+  const starred = settings.interests.includes((piece.title ?? "").trim());
   const starFill = starred ? "#9E2B25" : "none";
   // Underline only the opening sentence — the "marked" hook — so a long story
   // doesn't get a full-paragraph underline.
@@ -44,9 +45,11 @@ export function buildCard(
       </div>
       <div class="scroll">
         <p class="greeting">${esc(s.greeting)}</p>
+        ${piece.imageUrl ? `<img class="art" src="${esc(piece.imageUrl)}" alt="" loading="lazy">` : ""}
         <p class="fact">${factHtml}</p>
         ${piece.quote ? `<p class="proof">“${esc(piece.quote)}”</p>` : ""}
         ${settings.ai.enabled && settings.ai.connection !== null && piece.origin !== "ai" ? `<p class="free-pick">${esc(s.aiFreePickNote)}</p>` : ""}
+        ${piece.origin === "ai" ? `<p class="ai-pick">${esc(s.aiSourceClaude)}</p>` : ""}
       </div>
       <div class="foot">
         <div class="source">
@@ -58,6 +61,7 @@ export function buildCard(
       <div class="explore" data-explore>
         <input id="explore-input" type="text" placeholder="${esc(s.explorePlaceholder)}" />
         <div class="hint">${esc(s.exploreHint)}</div>
+        ${suggestions.length ? `<div class="suggest-label">${esc(s.exploreSuggestionsLabel)}</div><div class="suggest-chips">${suggestions.map((t) => `<button class="chip" data-action="explore-topic" data-topic="${esc(t)}">${esc(t)}</button>`).join("")}</div>` : ""}
       </div>
       <div class="actions">
         <span class="star" data-action="star" role="button" title="${esc(s.addInterest)}">
@@ -101,20 +105,40 @@ export function buildSettings(
   s: Dict,
   usage: { searches: number; tokens: number; costUSD: number } = { searches: 0, tokens: 0, costUSD: 0 },
   apiKeyPresent?: boolean,
+  cliDetected?: boolean,
 ): string {
   const ai = settings.ai;
+  const chips = settings.interests
+    .map(
+      (i) =>
+        `<span class="interest-chip">${esc(i)}<span class="interest-x" data-action="interest-remove" data-interest="${esc(i)}" role="button" title="${esc(s.interestRemove)}" aria-label="${esc(s.interestRemove)}">×</span></span>`,
+    )
+    .join("");
   // Show the not-connected controls when there is no connection, or when the
   // API path claims to be connected but the keychain has no stored key — an
   // "API ✓" pill with no key would silently serve free forever (I2).
   const needsConnect =
     ai.connection === null || (ai.connection === "api" && apiKeyPresent === false);
+  const guide = `<div class="ai-guide">
+          <a href="https://claude.com/claude-code" target="_blank" rel="noopener">${esc(s.aiGuideInstall)}</a>
+          <p class="desc">${esc(s.aiGuidePath)}</p>
+          <button class="btn" data-action="ai-test-cli">${esc(s.aiTestCli)}</button>
+          <input id="ai-cli-path" type="text" placeholder="${esc(s.aiCliPathPlaceholder)}" value="${esc(ai.cliPath ?? "")}" />
+          <button class="btn" data-action="ai-set-cli-path">${esc(s.aiSetCliPath)}</button>
+        </div>`;
+  const cliStatus =
+    ai.connection !== "cli"
+      ? ""
+      : cliDetected === true
+        ? `<p class="ai-status ok">${esc(s.aiConnected)}</p>`
+        : `<p class="ai-status warn">${esc(s.aiCliNotFound)}</p>${guide}`;
   const connect = needsConnect
     ? `<div class="ai-connect">
           <button class="btn" data-action="ai-connect-cli">${esc(s.aiConnectCli)}</button>
           <input id="ai-key-input" type="password" placeholder="${esc(s.aiApiKeyPlaceholder)}" />
           <button class="btn" data-action="ai-connect-api">${esc(s.aiConnectApi)}</button>
           ${ai.connection === "api" ? `<p class="desc ai-reconnect">${esc(s.aiReconnectNote)}</p>` : ""}
-        </div>`
+        </div>${ai.connection === null ? guide : ""}`
     : `<div class="ai-connect"><span class="pill">${esc(ai.connection === "cli" ? s.aiConnectCli : s.aiConnectApi)} ✓</span><button class="btn ai-disconnect" data-action="ai-disconnect">${esc(s.aiDisconnect)}</button></div>`;
   const disclaimer = ai.connection === "cli" ? s.aiDisclaimerCli : s.aiDisclaimerApi;
   const aiSection = `<div class="row ai-section">
@@ -124,12 +148,11 @@ export function buildSettings(
         </div>
         <p class="desc">${esc(s.aiModeDesc)}</p>
         ${connect}
+        ${cliStatus}
         <p class="desc ai-disclaimer">${esc(disclaimer)}</p>
         <div class="ai-usage">
           <span class="lbl">${esc(s.aiUsageLabel)}</span>
           <span>${esc(s.aiSearchesLabel)}: ${esc(String(usage.searches))}</span>
-          <span>${esc(s.aiTokensLabel)}: ${esc(String(usage.tokens))}</span>
-          <span>${esc(s.aiEstCostLabel)}: $${esc(String(usage.costUSD))}</span>
         </div>
         <div class="ai-cap">
           <span class="lbl">${esc(s.aiCapLabel)}</span>
@@ -169,6 +192,14 @@ export function buildSettings(
           <span class="toggle ${settings.learnInterests ? "on" : ""}" data-action="learn-toggle"></span>
         </div>
         <p class="desc">${esc(s.learnInterestsDesc)}</p>
+      </div>
+      <div class="row">
+        <div class="row-head"><span class="lbl">${esc(s.interestsLabel)}</span></div>
+        <div class="interest-chips">${chips}</div>
+        <div class="interest-add">
+          <input id="interest-input" type="text" placeholder="${esc(s.interestAddPlaceholder)}" />
+          <button class="btn" data-action="interest-add">${esc(s.interestAdd)}</button>
+        </div>
       </div>
       ${aiSection}
     </div>

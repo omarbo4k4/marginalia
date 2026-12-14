@@ -174,6 +174,37 @@ describe("Engine", () => {
     expect(calls).toBe(2);
   });
 
+  test("peekDaily surfaces a short Met museum-label Art piece and a short Quote", () => {
+    const art: Piece = {
+      ...p("met1"),
+      genre: "Art",
+      title: "Wheat Field with Cypresses",
+      sourceName: "The Met",
+      sourceExtract: "Wheat Field with Cypresses. Vincent van Gogh. 1889. Oil on canvas.",
+      text: "Wheat Field with Cypresses. Vincent van Gogh. 1889. Oil on canvas.",
+      imageUrl: "https://images.metmuseum.org/x.jpg",
+    };
+    localStorage.setItem(K.pool, JSON.stringify([art]));
+    const { engine } = engineWith({});
+    const shown = engine.peekDaily(settings);
+    expect(shown.id).toBe("met1");
+    expect(shown.imageUrl).toBe("https://images.metmuseum.org/x.jpg");
+    const quote: Piece = {
+      ...p("q1"),
+      genre: "Quote",
+      sourceExtract: "Wikiquote intro: a short, real-length introduction to the author here.",
+    };
+    localStorage.setItem(K.pool, JSON.stringify([quote]));
+    expect(engine.peekAnother(settings).id).toBe("q1");
+  });
+
+  test("peekAnother asserts grounding like peekDaily (still serves grounded pieces)", () => {
+    localStorage.setItem(K.pool, JSON.stringify([p("A"), p("B")]));
+    const { engine } = engineWith({});
+    const piece = engine.peekAnother(settings);
+    expect(piece.text.length).toBeGreaterThan(0);
+  });
+
   test("daily still refills then returns", async () => {
     let calls = 0;
     const { engine } = engineWith({

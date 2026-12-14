@@ -42,6 +42,7 @@ fn keychain_entry() -> Result<keyring::Entry, String> {
 /// `$HOME`. GUI-launched apps get a minimal `PATH` that usually lacks `claude`
 /// (design §8), so a bare `Command::new("claude")` often fails; these are the
 /// fallbacks we probe when it does.
+#[cfg(unix)]
 fn claude_candidates() -> Vec<String> {
   let home = std::env::var("HOME").unwrap_or_default();
   let expand = |p: &str| -> String {
@@ -62,7 +63,26 @@ fn claude_candidates() -> Vec<String> {
   .collect()
 }
 
-/// True if `bin --version` runs and exits successfully.
+/// Windows install locations for the `claude` shim (a `.cmd`), built from
+/// `%APPDATA%` / `%LOCALAPPDATA%`. Pure so it can be unit-tested anywhere.
+#[cfg(any(windows, test))]
+fn windows_claude_candidates(appdata: Option<&str>, localappdata: Option<&str>) -> Vec<String> {
+  let mut v = Vec::new();
+  let nonempty = |o: Option<&str>| o.filter(|s| !s.is_empty()).map(|s| s.trim_end_matches('\\').to_string());
+  if let Some(a) = nonempty(appdata) {
+    v.push(format!("{a}\\npm\\claude.cmd"));
+  }
+  if let Some(l) = nonempty(localappdata) {
+    v.push(format!("{l}\\pnpm\\claude.cmd"));
+    v.push(format!("{l}\\npm\\claude.cmd"));
+    v.push(format!("{l}\\Programs\\claude\\claude.exe"));
+  }
+  v
+}
+
+/// True if `bin --version` runs and exits successfully. `bin` is a single argv
+/// element, never passed through a shell on Unix.
+#[cfg(unix)]
 fn claude_works(bin: &str) -> bool {
   std::process::Command::new(bin)
     .arg("--version")
@@ -73,10 +93,29 @@ fn claude_works(bin: &str) -> bool {
     .unwrap_or(false)
 }
 
-/// Resolve a working `claude` executable path: inherited `PATH` first, then a
-/// login shell's `PATH`, then the common install locations. Returns the path to
-/// spawn, or `None` when no working `claude` is found.
-fn resolve_claude() -> Option<String> {
+/// Windows: `claude` ships as `claude.cmd`, which a bare spawn may not run, so
+/// fall back to `cmd /C <bin> --version` (still one argv element for `bin`).
+#[cfg(windows)]
+fn claude_works(bin: &str) -> bool {
+  use std::process::{Command, Stdio};
+  let run = |mut c: Command| {
+    c.arg("--version")
+      .stdout(Stdio::null())
+      .stderr(Stdio::null())
+      .status()
+      .map(|s| s.success())
+      .unwrap_or(false)
+  };
+  if run(Command::new(bin)) {
+    return true;
+  }
+  let mut c = Command::new("cmd");
+  c.args(["/C", bin]);
+  run(c)
+}
+
+#[cfg(unix)]
+fn resolve_platform() -> Option<String> {
   if claude_works("claude") {
     return Some("claude".to_string());
   }
@@ -97,15 +136,51 @@ fn resolve_claude() -> Option<String> {
   claude_candidates().into_iter().find(|c| claude_works(c))
 }
 
-#[tauri::command]
-fn ai_detect() -> bool {
-  resolve_claude().is_some()
+#[cfg(windows)]
+fn resolve_platform() -> Option<String> {
+  for name in ["claude", "claude.cmd"] {
+    if claude_works(name) {
+      return Some(name.to_string());
+    }
+  }
+  if let Ok(out) = std::process::Command::new("where").arg("claude").output() {
+    if out.status.success() {
+      let text = String::from_utf8_lossy(&out.stdout);
+      if let Some(first) = text.lines().map(str::trim).find(|l| !l.is_empty()) {
+        if claude_works(first) {
+          return Some(first.to_string());
+        }
+      }
+    }
+  }
+  let appdata = std::env::var("APPDATA").ok();
+  let local = std::env::var("LOCALAPPDATA").ok();
+  windows_claude_candidates(appdata.as_deref(), local.as_deref())
+    .into_iter()
+    .find(|c| claude_works(c))
+}
+
+/// Resolve a working `claude` executable path: a user-provided `explicit` path
+/// first (if it runs), otherwise platform resolution. An invalid explicit path
+/// falls through rather than short-circuiting.
+fn resolve_claude(explicit: Option<&str>) -> Option<String> {
+  if let Some(p) = explicit.map(str::trim).filter(|p| !p.is_empty()) {
+    if claude_works(p) {
+      return Some(p.to_string());
+    }
+  }
+  resolve_platform()
 }
 
 #[tauri::command]
-async fn ai_ask_cli(prompt: String, model: String) -> Result<String, String> {
+fn ai_detect(cli_path: Option<String>) -> bool {
+  resolve_claude(cli_path.as_deref()).is_some()
+}
+
+#[tauri::command]
+async fn ai_ask_cli(prompt: String, model: String, cli_path: Option<String>) -> Result<String, String> {
   use tokio::io::AsyncReadExt;
-  let bin = resolve_claude().ok_or_else(|| "claude CLI not found".to_string())?;
+  let bin = resolve_claude(cli_path.as_deref()).ok_or_else(|| "claude CLI not found".to_string())?;
   let mut child = tokio::process::Command::new(&bin)
     .arg("-p")
     .arg(&prompt)
@@ -181,8 +256,9 @@ async fn ai_ask_api(prompt: String, model: String) -> Result<String, String> {
   Ok(text)
 }
 
-#[tauri::command]
-async fn fetch_url_text(url: String) -> Result<String, String> {
+/// Fetch `url` (https only; redirects capped at 5 and https-only; 15s timeout;
+/// body capped at MAX_FETCH_BYTES) and return the raw bytes.
+async fn fetch_https_bytes(url: &str) -> Result<Vec<u8>, String> {
   if !url.starts_with("https://") {
     return Err("only https URLs are allowed".into());
   }
@@ -204,7 +280,7 @@ async fn fetch_url_text(url: String) -> Result<String, String> {
     .user_agent("Marginalia/0.1 (fact verification)")
     .build()
     .map_err(|e| e.to_string())?;
-  let mut resp = client.get(&url).send().await.map_err(|e| e.to_string())?;
+  let mut resp = client.get(url).send().await.map_err(|e| e.to_string())?;
   if !resp.status().is_success() {
     return Err(format!("HTTP {}", resp.status()));
   }
@@ -216,7 +292,25 @@ async fn fetch_url_text(url: String) -> Result<String, String> {
       break;
     }
   }
+  Ok(buf)
+}
+
+/// Decode a fetched body verbatim (no tag stripping).
+pub fn raw_body(buf: &[u8]) -> String {
+  String::from_utf8_lossy(buf).into_owned()
+}
+
+#[tauri::command]
+async fn fetch_url_text(url: String) -> Result<String, String> {
+  let buf = fetch_https_bytes(&url).await?;
   Ok(html_to_text(&String::from_utf8_lossy(&buf)))
+}
+
+/// Like `fetch_url_text` but returns the body unmodified — for XML/JSON APIs
+/// (e.g. arXiv Atom) that send no CORS headers and must not be tag-stripped.
+#[tauri::command]
+async fn fetch_url_raw(url: String) -> Result<String, String> {
+  Ok(raw_body(&fetch_https_bytes(&url).await?))
 }
 
 #[tauri::command]
@@ -328,8 +422,17 @@ pub fn html_to_text(html: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-  use super::{claude_candidates, html_to_text};
+  use super::{claude_works, html_to_text, raw_body, resolve_claude, windows_claude_candidates};
+  #[cfg(unix)]
+  use super::claude_candidates;
 
+  #[test]
+  fn raw_body_keeps_markup_verbatim() {
+    let xml = "<feed><entry><title>A &amp; B</title></entry></feed>";
+    assert_eq!(raw_body(xml.as_bytes()), xml);
+  }
+
+  #[cfg(unix)]
   #[test]
   fn claude_candidates_cover_common_locations() {
     let c = claude_candidates();
@@ -342,6 +445,25 @@ mod tests {
     if std::env::var("HOME").map(|h| !h.is_empty()).unwrap_or(false) {
       assert!(c.iter().all(|p| !p.starts_with('~')));
     }
+  }
+
+  #[test]
+  fn bogus_explicit_path_does_not_short_circuit() {
+    let bogus = "/definitely/not/here/claude";
+    assert!(!claude_works(bogus));
+    // Falls back to normal resolution: never returns the bogus path, never panics.
+    assert_ne!(resolve_claude(Some(bogus)).as_deref(), Some(bogus));
+    // Same result shape as no explicit path at all.
+    assert_eq!(resolve_claude(Some(bogus)), resolve_claude(None));
+  }
+
+  #[test]
+  fn windows_candidates_use_appdata_dirs() {
+    let c = windows_claude_candidates(Some("C:\\Users\\u\\AppData\\Roaming"), Some("C:\\Users\\u\\AppData\\Local"));
+    assert!(!c.is_empty());
+    assert!(c.iter().any(|p| p.starts_with("C:\\Users\\u\\AppData\\Roaming") && p.ends_with("npm\\claude.cmd")));
+    assert!(c.iter().any(|p| p.starts_with("C:\\Users\\u\\AppData\\Local") && p.contains("pnpm")));
+    assert!(windows_claude_candidates(None, None).is_empty());
   }
 
   #[test]
@@ -386,6 +508,7 @@ pub fn run() {
       ai_ask_cli,
       ai_ask_api,
       fetch_url_text,
+      fetch_url_raw,
       keychain_set,
       keychain_has,
       keychain_clear

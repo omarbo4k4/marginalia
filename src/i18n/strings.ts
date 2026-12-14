@@ -7,7 +7,12 @@ export interface Dict {
   explore: string;
   explorePlaceholder: string;
   exploreHint: string;
+  exploreSuggestionsLabel: string;
   addInterest: string;
+  interestsLabel: string;
+  interestAddPlaceholder: string;
+  interestAdd: string;
+  interestRemove: string;
   settingsTitle: string;
   settingsSub: string;
   language: string;
@@ -30,6 +35,14 @@ export interface Dict {
   aiFreePickNote: string;
   aiReconnectNote: string;
   aiDisconnect: string;
+  aiConnected: string;
+  aiCliNotFound: string;
+  aiGuideInstall: string;
+  aiGuidePath: string;
+  aiTestCli: string;
+  aiCliPathPlaceholder: string;
+  aiSetCliPath: string;
+  aiSourceClaude: string;
   exploreSearching: string;
   connect: string;
   lengthLabel: string;
@@ -50,8 +63,13 @@ const EN: Dict = {
   another: "Another",
   explore: "Explore a topic",
   explorePlaceholder: "Tell me something interesting about…  e.g. the Ottoman Empire",
+  exploreSuggestionsLabel: "Try a topic",
   exploreHint: "Finds real, cited pieces on a topic you choose — only when you ask.",
   addInterest: "Add to my interests",
+  interestsLabel: "Topics you like",
+  interestAddPlaceholder: "Add a topic…",
+  interestAdd: "Add",
+  interestRemove: "Remove",
   settingsTitle: "Settings",
   settingsSub: "Yours, kept on this device only.",
   language: "Language",
@@ -76,6 +94,14 @@ const EN: Dict = {
   aiFreePickNote: "A free pick — your Claude was unreachable.",
   aiReconnectNote: "No stored key found — connect again to turn AI back on.",
   aiDisconnect: "Disconnect",
+  aiConnected: "Connected · using your Claude",
+  aiCliNotFound: "Claude CLI not found",
+  aiGuideInstall: "Install Claude Code",
+  aiGuidePath: "If it's installed, make sure `claude` is on your PATH — or set the path below.",
+  aiTestCli: "Test again",
+  aiCliPathPlaceholder: "Path to the claude binary",
+  aiSetCliPath: "Use this path",
+  aiSourceClaude: "from your Claude · web",
   exploreSearching: "Searching…",
   connect: "Connect",
   lengthLabel: "How much to show",
@@ -96,8 +122,13 @@ const AR: Dict = {
   another: "التالي",
   explore: "استكشف موضوعًا",
   explorePlaceholder: "أخبرني بشيء مثير عن…  مثلاً: الدولة العثمانية",
+  exploreSuggestionsLabel: "جرّب موضوعًا",
   exploreHint: "يجلب لك معلومات حقيقية موثّقة عن موضوع تختاره — عند الطلب فقط.",
   addInterest: "أضِف إلى اهتماماتي",
+  interestsLabel: "مواضيع تعجبك",
+  interestAddPlaceholder: "أضِف موضوعًا…",
+  interestAdd: "إضافة",
+  interestRemove: "إزالة",
   settingsTitle: "الإعدادات",
   settingsSub: "خاصة بك، ومحفوظة على هذا الجهاز فقط.",
   language: "اللغة",
@@ -122,6 +153,14 @@ const AR: Dict = {
   aiFreePickNote: "اختيار مجاني — تعذّر الوصول إلى Claude الخاص بك.",
   aiReconnectNote: "لا يوجد مفتاح محفوظ — أعد الربط لتفعيل الذكاء الاصطناعي من جديد.",
   aiDisconnect: "قطع الاتصال",
+  aiConnected: "متصل · يستخدم Claude الخاص بك",
+  aiCliNotFound: "تعذّر العثور على أداة Claude",
+  aiGuideInstall: "ثبّت Claude Code",
+  aiGuidePath: "إن كان مثبّتًا، فتأكّد أن `claude` ضمن مسار PATH — أو حدّد المسار أدناه.",
+  aiTestCli: "أعد المحاولة",
+  aiCliPathPlaceholder: "مسار ملف claude التنفيذي",
+  aiSetCliPath: "استخدم هذا المسار",
+  aiSourceClaude: "من Claude الخاص بك · الويب",
   exploreSearching: "جارٍ البحث…",
   connect: "اربط",
   lengthLabel: "مقدار ما يُعرض",

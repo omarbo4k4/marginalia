@@ -12,6 +12,7 @@ function fakeBridge(over: Partial<AiBridge> = {}): AiBridge & { keys: string[] }
     askCli: async () => "",
     askApi: async () => "",
     fetchUrlText: async () => "",
+    fetchUrlRaw: async () => "",
     keychainSet: async (k: string) => void keys.push(k),
     keychainHas: async () => false,
     keychainClear: async () => {},
@@ -65,12 +66,29 @@ describe("mountApp", () => {
     expect(root.querySelector(".fact")!.textContent).not.toBe(before);
   });
 
-  test("the star adds the piece's genre to interests and persists it", async () => {
+  test("the star adds the piece's title (not genre) to interests and persists it", async () => {
     const root = document.createElement("div");
     await mountApp(root, { engine: fakeEngine(), store: localStorageStore() });
     (root.querySelector('[data-action="star"]') as HTMLElement).click();
     const saved = localStorageStore().getJSON<Settings>(K.settings, DEFAULT_SETTINGS);
-    expect(saved.interests).toContain("History");
+    expect(saved.interests).toContain("daily-en");
+    expect(saved.interests).not.toContain("History");
+  });
+
+  test("interest-add adds the typed term and persists; remove deletes it", async () => {
+    const root = document.createElement("div");
+    await mountApp(root, { engine: fakeEngine(), store: localStorageStore() });
+    (root.querySelector('[data-action="settings"]') as HTMLElement).click();
+    const input = root.querySelector("#interest-input") as HTMLInputElement;
+    input.value = "  rome ";
+    (root.querySelector('[data-action="interest-add"]') as HTMLElement).click();
+    let saved = localStorageStore().getJSON<Settings>(K.settings, DEFAULT_SETTINGS);
+    expect(saved.interests).toContain("rome");
+    const chip = root.querySelector('[data-action="interest-remove"][data-interest="rome"]') as HTMLElement;
+    expect(chip).not.toBeNull();
+    chip.click();
+    saved = localStorageStore().getJSON<Settings>(K.settings, DEFAULT_SETTINGS);
+    expect(saved.interests).not.toContain("rome");
   });
 
   test("Explore results are shown one after another before returning to the feed", async () => {
@@ -87,6 +105,21 @@ describe("mountApp", () => {
     (root.querySelector('[data-action="another"]') as HTMLElement).click();
     await settle();
     expect(root.querySelector(".fact")!.textContent).toContain("topic-2");
+  });
+
+  test("clicking a suggested-topic chip runs explore with that topic", async () => {
+    const root = document.createElement("div");
+    const calls: string[] = [];
+    const results = [piece("topic-1", "Topic", "en"), piece("topic-2", "Topic", "en")];
+    const exploreFn = async (topic: string) => (calls.push(topic), results);
+    await mountApp(root, { engine: fakeEngine(), store: localStorageStore(), explore: exploreFn });
+    const chip = root.querySelector('[data-action="explore-topic"]') as HTMLElement;
+    expect(chip).not.toBeNull();
+    const topic = chip.getAttribute("data-topic")!;
+    chip.click();
+    await settle();
+    expect(calls).toEqual([topic]);
+    expect(root.querySelector(".fact")!.textContent).toContain("topic-1");
   });
 
   test("regaining focus on a new day refreshes the daily piece", async () => {
@@ -225,5 +258,43 @@ describe("mountApp", () => {
     expect(localStorageStore().getJSON<Settings>(K.settings, DEFAULT_SETTINGS).ai.dailyCap).toBe(60);
     for (let i = 0; i < 10; i++) (root.querySelector('[data-action="ai-cap-dec"]') as HTMLElement).click();
     expect(localStorageStore().getJSON<Settings>(K.settings, DEFAULT_SETTINGS).ai.dailyCap).toBe(0);
+  });
+  test("ai-set-cli-path persists cliPath and re-detects with it", async () => {
+    const root = document.createElement("div");
+    const store = localStorageStore();
+    store.setJSON(K.settings, { ...DEFAULT_SETTINGS, ai: { ...DEFAULT_SETTINGS.ai, enabled: true, connection: "cli" } });
+    const calls: (string | undefined)[] = [];
+    let found = false;
+    const bridge = fakeBridge({ detect: async (p?: string) => (calls.push(p), found) });
+    await mountApp(root, { engine: fakeEngine(), store, bridge });
+    (root.querySelector('[data-action="settings"]') as HTMLElement).click();
+    await settle();
+    expect(root.querySelector(".ai-status.warn")).not.toBeNull();
+    found = true;
+    (root.querySelector("#ai-cli-path") as HTMLInputElement).value = "  /opt/claude  ";
+    (root.querySelector('[data-action="ai-set-cli-path"]') as HTMLElement).click();
+    await settle();
+    expect(localStorageStore().getJSON<Settings>(K.settings, DEFAULT_SETTINGS).ai.cliPath).toBe("/opt/claude");
+    expect(calls[calls.length - 1]).toBe("/opt/claude");
+    expect(root.querySelector(".ai-status.ok")).not.toBeNull();
+  });
+
+  test("ai-test-cli re-detects with the stored cliPath and updates status", async () => {
+    const root = document.createElement("div");
+    const store = localStorageStore();
+    store.setJSON(K.settings, { ...DEFAULT_SETTINGS, ai: { ...DEFAULT_SETTINGS.ai, enabled: true, connection: "cli", cliPath: "/stored/claude" } });
+    const calls: (string | undefined)[] = [];
+    let found = false;
+    const bridge = fakeBridge({ detect: async (p?: string) => (calls.push(p), found) });
+    await mountApp(root, { engine: fakeEngine(), store, bridge });
+    (root.querySelector('[data-action="settings"]') as HTMLElement).click();
+    await settle();
+    expect(root.querySelector(".ai-status.warn")).not.toBeNull();
+    found = true;
+    (root.querySelector('[data-action="ai-test-cli"]') as HTMLElement).click();
+    await settle();
+    expect(calls.length).toBeGreaterThanOrEqual(2);
+    expect(calls.every((c) => c === "/stored/claude")).toBe(true);
+    expect(root.querySelector(".ai-status.ok")).not.toBeNull();
   });
 });

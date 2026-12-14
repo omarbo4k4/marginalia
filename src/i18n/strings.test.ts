@@ -2,6 +2,11 @@ import { describe, expect, test } from "vitest";
 import { dir, t, wikiHost } from "./strings";
 
 describe("i18n", () => {
+  test("interest editor strings exist in EN and AR", () => {
+    for (const l of ["en", "ar"] as const)
+      for (const k of ["interestsLabel", "interestAddPlaceholder", "interestAdd", "interestRemove", "exploreSuggestionsLabel"] as const)
+        expect(t(l)[k]).toBeTruthy();
+  });
   test("English and Arabic dictionaries share the exact same keys", () => {
     expect(Object.keys(t("en")).sort()).toEqual(Object.keys(t("ar")).sort());
   });
@@ -19,6 +24,8 @@ describe("i18n", () => {
     "aiOn","aiOff","aiConnectCli","aiConnectApi","aiApiKeyPlaceholder",
     "aiDisclaimerApi","aiDisclaimerCli","aiUsageLabel","aiSearchesLabel",
     "aiTokensLabel","aiEstCostLabel","aiCapLabel","aiFreePickNote",
+    "aiConnected","aiCliNotFound","aiGuideInstall","aiGuidePath",
+    "aiTestCli","aiCliPathPlaceholder","aiSetCliPath","aiSourceClaude",
   ] as const;
 
   test.each(aiKeys)("AI key %s is non-empty in both languages", (k) => {
