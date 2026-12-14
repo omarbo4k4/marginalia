@@ -256,8 +256,9 @@ async fn ai_ask_api(prompt: String, model: String) -> Result<String, String> {
   Ok(text)
 }
 
-#[tauri::command]
-async fn fetch_url_text(url: String) -> Result<String, String> {
+/// Fetch `url` (https only; redirects capped at 5 and https-only; 15s timeout;
+/// body capped at MAX_FETCH_BYTES) and return the raw bytes.
+async fn fetch_https_bytes(url: &str) -> Result<Vec<u8>, String> {
   if !url.starts_with("https://") {
     return Err("only https URLs are allowed".into());
   }
@@ -279,7 +280,7 @@ async fn fetch_url_text(url: String) -> Result<String, String> {
     .user_agent("Marginalia/0.1 (fact verification)")
     .build()
     .map_err(|e| e.to_string())?;
-  let mut resp = client.get(&url).send().await.map_err(|e| e.to_string())?;
+  let mut resp = client.get(url).send().await.map_err(|e| e.to_string())?;
   if !resp.status().is_success() {
     return Err(format!("HTTP {}", resp.status()));
   }
@@ -291,7 +292,25 @@ async fn fetch_url_text(url: String) -> Result<String, String> {
       break;
     }
   }
+  Ok(buf)
+}
+
+/// Decode a fetched body verbatim (no tag stripping).
+pub fn raw_body(buf: &[u8]) -> String {
+  String::from_utf8_lossy(buf).into_owned()
+}
+
+#[tauri::command]
+async fn fetch_url_text(url: String) -> Result<String, String> {
+  let buf = fetch_https_bytes(&url).await?;
   Ok(html_to_text(&String::from_utf8_lossy(&buf)))
+}
+
+/// Like `fetch_url_text` but returns the body unmodified — for XML/JSON APIs
+/// (e.g. arXiv Atom) that send no CORS headers and must not be tag-stripped.
+#[tauri::command]
+async fn fetch_url_raw(url: String) -> Result<String, String> {
+  Ok(raw_body(&fetch_https_bytes(&url).await?))
 }
 
 #[tauri::command]
@@ -403,9 +422,15 @@ pub fn html_to_text(html: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-  use super::{claude_works, html_to_text, resolve_claude, windows_claude_candidates};
+  use super::{claude_works, html_to_text, raw_body, resolve_claude, windows_claude_candidates};
   #[cfg(unix)]
   use super::claude_candidates;
+
+  #[test]
+  fn raw_body_keeps_markup_verbatim() {
+    let xml = "<feed><entry><title>A &amp; B</title></entry></feed>";
+    assert_eq!(raw_body(xml.as_bytes()), xml);
+  }
 
   #[cfg(unix)]
   #[test]
@@ -483,6 +508,7 @@ pub fn run() {
       ai_ask_cli,
       ai_ask_api,
       fetch_url_text,
+      fetch_url_raw,
       keychain_set,
       keychain_has,
       keychain_clear

@@ -45,6 +45,11 @@ describe("tauriBridge", () => {
     expect(await bridge.fetchUrlText("http://x")).toBe("text");
     expect(calls).toEqual([["fetch_url_text", { url: "http://x" }]]);
   });
+  it("fetchUrlRaw -> fetch_url_raw", async () => {
+    const { calls, bridge } = setup("<feed/>");
+    expect(await bridge.fetchUrlRaw("https://x")).toBe("<feed/>");
+    expect(calls).toEqual([["fetch_url_raw", { url: "https://x" }]]);
+  });
   it("keychain commands", async () => {
     const { calls, bridge } = setup(true);
     await bridge.keychainSet("k");
