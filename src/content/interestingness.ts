@@ -2,10 +2,14 @@ import type { Piece } from "../types";
 
 const MIN_EXTRACT = 120;
 
-const GENRE_BASE: Record<string, number> = {
-  History: 30,
-  Featured: 28,
-  Topic: 20,
+export const GENRE_BASE: Record<string, number> = {
+  Featured: 22,
+  Quote: 21,
+  Travel: 20,
+  Science: 20,
+  History: 20,
+  Art: 19,
+  Topic: 18,
   Popular: 18,
 };
 

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import type { Piece } from "../types";
-import { isInteresting, pickBest, score } from "./interestingness";
+import { GENRE_BASE, isInteresting, pickBest, score } from "./interestingness";
 
 const long =
   "This is a comfortably long and substantive extract that clears the minimum length bar for an interesting piece, with several clauses and real detail.";
@@ -60,5 +60,17 @@ describe("score / pickBest", () => {
   test("returns undefined when every candidate is already seen", () => {
     const best = pickBest([pA, pB], { seen: ["a", "b"], interests: [], weight: false });
     expect(best).toBeUndefined();
+  });
+});
+
+describe("GENRE_BASE", () => {
+  test("History is not strictly the highest genre", () => {
+    const others = Object.entries(GENRE_BASE).filter(([g]) => g !== "History");
+    expect(others.some(([, v]) => v >= GENRE_BASE.History)).toBe(true);
+  });
+  test("includes the new genres", () => {
+    for (const g of ["Quote", "Travel", "Science", "Art"]) {
+      expect(GENRE_BASE[g]).toBeGreaterThan(0);
+    }
   });
 });

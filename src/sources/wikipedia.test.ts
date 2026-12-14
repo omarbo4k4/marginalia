@@ -3,6 +3,21 @@ import featuredEn from "./fixtures/featured-en.json";
 import searchEn from "./fixtures/search-en.json";
 import { featuredUrl, mapFeatured, mapSearch, searchUrl } from "./wikipedia";
 
+describe("mapFeatured on-this-day cap", () => {
+  test("yields at most 4 History pieces", () => {
+    const feed = {
+      onthisday: Array.from({ length: 10 }, (_, i) => ({
+        text: `event ${i}`,
+        year: 1900 + i,
+        pages: [{ title: `Page ${i}`, extract: `Extract ${i}` }],
+      })),
+    };
+    const hist = mapFeatured(feed, "en").filter((p) => p.genre === "History");
+    expect(hist).toHaveLength(4);
+    expect(hist.map((p) => p.title)).toEqual(["Page 0", "Page 1", "Page 2", "Page 3"]);
+  });
+});
+
 describe("mapFeatured", () => {
   const pieces = mapFeatured(featuredEn, "en");
 
