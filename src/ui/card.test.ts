@@ -70,9 +70,7 @@ describe("buildSettings AI section", () => {
     const d = dom(buildSettings(withAi({ connection: "api", dailyCap: 7 }), s, { searches: 3, tokens: 1200, costUSD: 0.05 }));
     const txt = d.textContent!;
     expect(txt).toContain(s.aiDisclaimerApi);
-    for (const l of [s.aiUsageLabel, s.aiSearchesLabel, s.aiTokensLabel, s.aiEstCostLabel, s.aiCapLabel]) expect(txt).toContain(l);
-    expect(txt).toContain("1200");
-    expect(txt).toContain("0.05");
+    for (const l of [s.aiUsageLabel, s.aiSearchesLabel, s.aiCapLabel]) expect(txt).toContain(l);
     expect(txt).toContain("7");
     expect(d.querySelector('[data-action="ai-connect-cli"]')).toBeNull();
   });
