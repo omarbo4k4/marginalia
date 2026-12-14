@@ -40,6 +40,20 @@ describe("buildCard proof + free pick", () => {
   });
 });
 
+describe("buildCard ai origin badge", () => {
+  test("ai origin shows one .ai-pick and no .free-pick", () => {
+    const d = dom(buildCard({ ...base, origin: "ai" }, withAi({ enabled: true, connection: "cli" }), s, now));
+    expect(d.querySelectorAll(".ai-pick").length).toBe(1);
+    expect(d.querySelector(".ai-pick")?.textContent).toContain(s.aiSourceClaude);
+    expect(d.querySelector(".free-pick")).toBeNull();
+  });
+  test("free card under AI mode shows .free-pick and no .ai-pick", () => {
+    const d = dom(buildCard(base, withAi({ enabled: true, connection: "cli" }), s, now));
+    expect(d.querySelector(".free-pick")).not.toBeNull();
+    expect(d.querySelector(".ai-pick")).toBeNull();
+  });
+});
+
 describe("buildSettings AI section", () => {
   test("unconnected shows toggle, cli + api controls, key input, api disclaimer", () => {
     const d = dom(buildSettings(DEFAULT_SETTINGS, s));

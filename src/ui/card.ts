@@ -47,6 +47,7 @@ export function buildCard(
         <p class="fact">${factHtml}</p>
         ${piece.quote ? `<p class="proof">“${esc(piece.quote)}”</p>` : ""}
         ${settings.ai.enabled && settings.ai.connection !== null && piece.origin !== "ai" ? `<p class="free-pick">${esc(s.aiFreePickNote)}</p>` : ""}
+        ${piece.origin === "ai" ? `<p class="ai-pick">${esc(s.aiSourceClaude)}</p>` : ""}
       </div>
       <div class="foot">
         <div class="source">
