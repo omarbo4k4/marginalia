@@ -18,6 +18,21 @@ const dom = (html: string) => {
 };
 const now = new Date("2026-12-13");
 
+describe("buildCard explore suggestions", () => {
+  test("renders a chip per suggestion", () => {
+    const d = dom(buildCard(base, DEFAULT_SETTINGS, s, now, ["rome", "jazz"]));
+    const chips = d.querySelectorAll('[data-explore] [data-action="explore-topic"]');
+    expect(chips.length).toBe(2);
+    expect(chips[0].getAttribute("data-topic")).toBe("rome");
+    expect(d.textContent).toContain(s.exploreSuggestionsLabel);
+  });
+  test("renders nothing when empty", () => {
+    const d = dom(buildCard(base, DEFAULT_SETTINGS, s, now, []));
+    expect(d.querySelector('[data-action="explore-topic"]')).toBeNull();
+    expect(d.textContent).not.toContain(s.exploreSuggestionsLabel);
+  });
+});
+
 describe("buildCard proof + free pick", () => {
   test("renders escaped quote in .proof", () => {
     const d = dom(buildCard({ ...base, quote: 'He said <b>"hi"</b>' }, DEFAULT_SETTINGS, s, now));

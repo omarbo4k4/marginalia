@@ -4,7 +4,7 @@ import { dir, t, wikiHost } from "./strings";
 describe("i18n", () => {
   test("interest editor strings exist in EN and AR", () => {
     for (const l of ["en", "ar"] as const)
-      for (const k of ["interestsLabel", "interestAddPlaceholder", "interestAdd", "interestRemove"] as const)
+      for (const k of ["interestsLabel", "interestAddPlaceholder", "interestAdd", "interestRemove", "exploreSuggestionsLabel"] as const)
         expect(t(l)[k]).toBeTruthy();
   });
   test("English and Arabic dictionaries share the exact same keys", () => {

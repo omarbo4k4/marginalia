@@ -451,3 +451,7 @@ body[dir="rtl"] { font-family: "IBM Plex Sans Arabic", system-ui, sans-serif; }
 .interest-x:hover { color: var(--red); }
 .interest-add { display: flex; gap: 8px; }
 .interest-add input { flex: 1; min-width: 0; font: inherit; font-size: 12.5px; padding: 4px 8px; border: 1px solid var(--rule); border-radius: 6px; background: transparent; color: inherit; }
+.explore .suggest-label { font-size: 11px; color: var(--ink-soft); margin: 10px 2px 4px; }
+.suggest-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.suggest-chips .chip { font: inherit; font-size: 12px; background: none; color: inherit; border: 1px solid var(--rule); border-radius: 14px; padding: 2px 10px; cursor: pointer; }
+.suggest-chips .chip:hover { border-color: var(--red); color: var(--red); }

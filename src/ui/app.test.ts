@@ -107,6 +107,21 @@ describe("mountApp", () => {
     expect(root.querySelector(".fact")!.textContent).toContain("topic-2");
   });
 
+  test("clicking a suggested-topic chip runs explore with that topic", async () => {
+    const root = document.createElement("div");
+    const calls: string[] = [];
+    const results = [piece("topic-1", "Topic", "en"), piece("topic-2", "Topic", "en")];
+    const exploreFn = async (topic: string) => (calls.push(topic), results);
+    await mountApp(root, { engine: fakeEngine(), store: localStorageStore(), explore: exploreFn });
+    const chip = root.querySelector('[data-action="explore-topic"]') as HTMLElement;
+    expect(chip).not.toBeNull();
+    const topic = chip.getAttribute("data-topic")!;
+    chip.click();
+    await settle();
+    expect(calls).toEqual([topic]);
+    expect(root.querySelector(".fact")!.textContent).toContain("topic-1");
+  });
+
   test("regaining focus on a new day refreshes the daily piece", async () => {
     const root = document.createElement("div");
     let day = "2026-12-09";

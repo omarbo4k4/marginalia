@@ -19,6 +19,7 @@ export function buildCard(
   settings: Settings,
   s: Dict,
   now: Date,
+  suggestions: string[] = [],
 ): string {
   const starred = settings.interests.includes((piece.title ?? "").trim());
   const starFill = starred ? "#9E2B25" : "none";
@@ -60,6 +61,7 @@ export function buildCard(
       <div class="explore" data-explore>
         <input id="explore-input" type="text" placeholder="${esc(s.explorePlaceholder)}" />
         <div class="hint">${esc(s.exploreHint)}</div>
+        ${suggestions.length ? `<div class="suggest-label">${esc(s.exploreSuggestionsLabel)}</div><div class="suggest-chips">${suggestions.map((t) => `<button class="chip" data-action="explore-topic" data-topic="${esc(t)}">${esc(t)}</button>`).join("")}</div>` : ""}
       </div>
       <div class="actions">
         <span class="star" data-action="star" role="button" title="${esc(s.addInterest)}">

@@ -7,6 +7,7 @@ export interface Dict {
   explore: string;
   explorePlaceholder: string;
   exploreHint: string;
+  exploreSuggestionsLabel: string;
   addInterest: string;
   interestsLabel: string;
   interestAddPlaceholder: string;
@@ -62,6 +63,7 @@ const EN: Dict = {
   another: "Another",
   explore: "Explore a topic",
   explorePlaceholder: "Tell me something interesting about…  e.g. the Ottoman Empire",
+  exploreSuggestionsLabel: "Try a topic",
   exploreHint: "Finds real, cited pieces on a topic you choose — only when you ask.",
   addInterest: "Add to my interests",
   interestsLabel: "Topics you like",
@@ -120,6 +122,7 @@ const AR: Dict = {
   another: "التالي",
   explore: "استكشف موضوعًا",
   explorePlaceholder: "أخبرني بشيء مثير عن…  مثلاً: الدولة العثمانية",
+  exploreSuggestionsLabel: "جرّب موضوعًا",
   exploreHint: "يجلب لك معلومات حقيقية موثّقة عن موضوع تختاره — عند الطلب فقط.",
   addInterest: "أضِف إلى اهتماماتي",
   interestsLabel: "مواضيع تعجبك",
