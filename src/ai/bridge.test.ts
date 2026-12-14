@@ -14,12 +14,26 @@ describe("tauriBridge", () => {
   it("detect -> ai_detect", async () => {
     const { calls, bridge } = setup(true);
     expect(await bridge.detect()).toBe(true);
-    expect(calls).toEqual([["ai_detect", undefined]]);
+    expect(calls).toEqual([["ai_detect", { cli_path: undefined }]]);
+  });
+  it("detect forwards cliPath", async () => {
+    const { calls, bridge } = setup(true);
+    await bridge.detect("/x");
+    expect(calls).toEqual([["ai_detect", { cli_path: "/x" }]]);
+  });
+  it("askCli forwards cliPath", async () => {
+    const { calls, bridge } = setup("out");
+    await bridge.askCli("P", "sonnet", "/x");
+    expect(calls).toEqual([
+      ["ai_ask_cli", { prompt: "P", model: "sonnet", cli_path: "/x" }],
+    ]);
   });
   it("askCli -> ai_ask_cli", async () => {
     const { calls, bridge } = setup("out");
     expect(await bridge.askCli("P", "sonnet")).toBe("out");
-    expect(calls).toEqual([["ai_ask_cli", { prompt: "P", model: "sonnet" }]]);
+    expect(calls).toEqual([
+      ["ai_ask_cli", { prompt: "P", model: "sonnet", cli_path: undefined }],
+    ]);
   });
   it("askApi -> ai_ask_api", async () => {
     const { calls, bridge } = setup("{json}");
