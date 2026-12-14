@@ -33,6 +33,12 @@ describe("mapMetObject", () => {
     expect(p.sourceExtract).toBe("Wheat Field with Cypresses. Vincent van Gogh. Dutch, 1889. Oil on canvas.");
     expect(p.imageUrl).toBe(obj.primaryImage);
   });
+  it("only keeps https image urls", () => {
+    const http = mapMetObject({ ...obj, primaryImageSmall: "http://images.metmuseum.org/a.jpg", primaryImage: "http://images.metmuseum.org/b.jpg" })!;
+    expect(http.imageUrl).toBeUndefined();
+    const https = mapMetObject({ ...obj, primaryImageSmall: "https://images.metmuseum.org/a.jpg" })!;
+    expect(https.imageUrl).toBe("https://images.metmuseum.org/a.jpg");
+  });
   it("returns null without title and medium", () => {
     expect(mapMetObject({ ...obj, title: "", medium: "" })).toBeNull();
     expect(mapMetObject({})).toBeNull();

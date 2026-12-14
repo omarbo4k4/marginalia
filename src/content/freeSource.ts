@@ -59,7 +59,7 @@ export function makeFreeSource(deps: FreeSourceDeps = {}) {
       jobs.push(safe(async () => mapArxiv(await rawFetch(arxivUrl()))));
       jobs.push(
         safe(async () => {
-          const withImage = (await fetchMetPieces(topic, rawFetch)).filter((p) => p.imageUrl);
+          const withImage = (await fetchMetPieces(topic, rawFetch, 1)).filter((p) => p.imageUrl);
           return withImage.slice(0, 1);
         }),
       );

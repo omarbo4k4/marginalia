@@ -28,6 +28,7 @@ export function mapMetObject(json: unknown): Piece | null {
   const extract = [title, artist, cultureDate, medium].filter(Boolean).map(sentence).join(" ");
   const url = s(o.objectURL);
   if (!url) return null;
+  const img = s(o.primaryImageSmall) || s(o.primaryImage);
   return {
     id: `en:met:${o.objectID ?? url}`,
     genre: "Art",
@@ -37,7 +38,7 @@ export function mapMetObject(json: unknown): Piece | null {
     sourceName: "The Met",
     sourceUrl: url,
     sourceExtract: extract,
-    imageUrl: s(o.primaryImageSmall) || s(o.primaryImage),
+    ...(img.startsWith("https://") ? { imageUrl: img } : {}),
   };
 }
 

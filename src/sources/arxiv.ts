@@ -36,7 +36,7 @@ export function mapArxiv(atomXml: string): Piece[] {
       title,
       text: abstract,
       sourceName: "arXiv",
-      sourceUrl: url,
+      sourceUrl: url.replace(/^http:\/\//, "https://"),
       sourceExtract: abstract,
     });
   }

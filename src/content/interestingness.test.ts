@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import type { Piece } from "../types";
-import { GENRE_BASE, isInteresting, pickBest, score } from "./interestingness";
+import { GENRE_BASE, isInteresting, minExtractFor, pickBest, score } from "./interestingness";
 
 const long =
   "This is a comfortably long and substantive extract that clears the minimum length bar for an interesting piece, with several clauses and real detail.";
@@ -40,6 +40,26 @@ describe("isInteresting", () => {
   });
   test("accepts a healthy piece", () => {
     expect(isInteresting(make("5", "History", "Rome"))).toBe(true);
+  });
+});
+
+describe("minExtractFor / genre-aware floor", () => {
+  test("floors per genre", () => {
+    expect(minExtractFor("Art")).toBe(40);
+    expect(minExtractFor("Quote")).toBe(70);
+    expect(minExtractFor("History")).toBe(120);
+  });
+  test("a 66-char Art label passes; the same text as History does not", () => {
+    const label = "Wheat Field with Cypresses. Vincent van Gogh. 1889. Oil on canvas.";
+    expect(isInteresting(make("m", "Art", "Wheat", label))).toBe(true);
+    expect(isInteresting(make("m2", "History", "Wheat", label))).toBe(false);
+  });
+  test("an 82-char Quote passes, a 30-char Quote does not", () => {
+    expect(isInteresting(make("q", "Quote", "Author", "x".repeat(82)))).toBe(true);
+    expect(isInteresting(make("q2", "Quote", "Author", "x".repeat(30)))).toBe(false);
+  });
+  test("Art still rejects list titles", () => {
+    expect(isInteresting(make("l", "Art", "List of paintings", "x".repeat(66)))).toBe(false);
   });
 });
 

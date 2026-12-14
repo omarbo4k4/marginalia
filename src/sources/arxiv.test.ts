@@ -26,7 +26,7 @@ describe("mapArxiv", () => {
     expect(ps[0].sourceExtract).toBe(
       "We study electron transport in graphene nanoribbons and find that conductance is quantized in steps of two conductance quanta.",
     );
-    expect(ps[0].sourceUrl).toBe("http://arxiv.org/abs/2401.00001v1");
+    expect(ps[0].sourceUrl).toBe("https://arxiv.org/abs/2401.00001v1");
     expect(ps[0].sourceName).toBe("arXiv");
   });
   it("omits entries without an abstract", () => {

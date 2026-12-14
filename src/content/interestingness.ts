@@ -2,6 +2,14 @@ import type { Piece } from "../types";
 
 const MIN_EXTRACT = 120;
 
+/** Minimum extract length by genre. Met museum labels and Wikiquote intros are
+ *  legitimately short; they are never padded, so their floor is lower. */
+export function minExtractFor(genre: string): number {
+  if (genre === "Art") return 40;
+  if (genre === "Quote") return 70;
+  return MIN_EXTRACT;
+}
+
 export const GENRE_BASE: Record<string, number> = {
   Featured: 22,
   Quote: 21,
@@ -19,7 +27,7 @@ const INTEREST_BONUS = 100;
  *  not a list/disambiguation page. */
 export function isInteresting(p: Piece): boolean {
   if (p.origin === "ai") return true;
-  if (p.sourceExtract.trim().length < MIN_EXTRACT) return false;
+  if (p.sourceExtract.trim().length < minExtractFor(p.genre)) return false;
   const t = p.title.toLowerCase();
   if (t.startsWith("list of") || t.includes("(disambiguation)")) return false;
   return true;
