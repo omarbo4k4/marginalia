@@ -134,3 +134,17 @@ describe("buildCard art image", () => {
     expect(dom(buildCard({ ...base, imageUrl: "" }, DEFAULT_SETTINGS, s, now)).querySelector("img.art")).toBeNull();
   });
 });
+
+describe("buildSettings interests editor", () => {
+  test("renders removable chips and an add input/button", () => {
+    const d = dom(buildSettings({ ...DEFAULT_SETTINGS, interests: ["rome", "ocean"] }, s));
+    const rm = [...d.querySelectorAll('[data-action="interest-remove"]')];
+    expect(rm.map((e) => e.getAttribute("data-interest"))).toEqual(["rome", "ocean"]);
+    expect(d.querySelector("#interest-input")).not.toBeNull();
+    expect(d.querySelector('[data-action="interest-add"]')).not.toBeNull();
+  });
+  test("escapes interest terms", () => {
+    const d = dom(buildSettings({ ...DEFAULT_SETTINGS, interests: ['"><b>x</b>'] }, s));
+    expect(d.querySelector(".interest-chip b")).toBeNull();
+  });
+});

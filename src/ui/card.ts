@@ -20,7 +20,7 @@ export function buildCard(
   s: Dict,
   now: Date,
 ): string {
-  const starred = settings.interests.includes(piece.genre);
+  const starred = settings.interests.includes((piece.title ?? "").trim());
   const starFill = starred ? "#9E2B25" : "none";
   // Underline only the opening sentence — the "marked" hook — so a long story
   // doesn't get a full-paragraph underline.
@@ -106,6 +106,12 @@ export function buildSettings(
   cliDetected?: boolean,
 ): string {
   const ai = settings.ai;
+  const chips = settings.interests
+    .map(
+      (i) =>
+        `<span class="interest-chip">${esc(i)}<span class="interest-x" data-action="interest-remove" data-interest="${esc(i)}" role="button" title="${esc(s.interestRemove)}" aria-label="${esc(s.interestRemove)}">×</span></span>`,
+    )
+    .join("");
   // Show the not-connected controls when there is no connection, or when the
   // API path claims to be connected but the keychain has no stored key — an
   // "API ✓" pill with no key would silently serve free forever (I2).
@@ -184,6 +190,14 @@ export function buildSettings(
           <span class="toggle ${settings.learnInterests ? "on" : ""}" data-action="learn-toggle"></span>
         </div>
         <p class="desc">${esc(s.learnInterestsDesc)}</p>
+      </div>
+      <div class="row">
+        <div class="row-head"><span class="lbl">${esc(s.interestsLabel)}</span></div>
+        <div class="interest-chips">${chips}</div>
+        <div class="interest-add">
+          <input id="interest-input" type="text" placeholder="${esc(s.interestAddPlaceholder)}" />
+          <button class="btn" data-action="interest-add">${esc(s.interestAdd)}</button>
+        </div>
       </div>
       ${aiSection}
     </div>

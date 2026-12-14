@@ -66,12 +66,29 @@ describe("mountApp", () => {
     expect(root.querySelector(".fact")!.textContent).not.toBe(before);
   });
 
-  test("the star adds the piece's genre to interests and persists it", async () => {
+  test("the star adds the piece's title (not genre) to interests and persists it", async () => {
     const root = document.createElement("div");
     await mountApp(root, { engine: fakeEngine(), store: localStorageStore() });
     (root.querySelector('[data-action="star"]') as HTMLElement).click();
     const saved = localStorageStore().getJSON<Settings>(K.settings, DEFAULT_SETTINGS);
-    expect(saved.interests).toContain("History");
+    expect(saved.interests).toContain("daily-en");
+    expect(saved.interests).not.toContain("History");
+  });
+
+  test("interest-add adds the typed term and persists; remove deletes it", async () => {
+    const root = document.createElement("div");
+    await mountApp(root, { engine: fakeEngine(), store: localStorageStore() });
+    (root.querySelector('[data-action="settings"]') as HTMLElement).click();
+    const input = root.querySelector("#interest-input") as HTMLInputElement;
+    input.value = "  rome ";
+    (root.querySelector('[data-action="interest-add"]') as HTMLElement).click();
+    let saved = localStorageStore().getJSON<Settings>(K.settings, DEFAULT_SETTINGS);
+    expect(saved.interests).toContain("rome");
+    const chip = root.querySelector('[data-action="interest-remove"][data-interest="rome"]') as HTMLElement;
+    expect(chip).not.toBeNull();
+    chip.click();
+    saved = localStorageStore().getJSON<Settings>(K.settings, DEFAULT_SETTINGS);
+    expect(saved.interests).not.toContain("rome");
   });
 
   test("Explore results are shown one after another before returning to the feed", async () => {

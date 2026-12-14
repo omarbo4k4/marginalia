@@ -8,6 +8,10 @@ export interface Dict {
   explorePlaceholder: string;
   exploreHint: string;
   addInterest: string;
+  interestsLabel: string;
+  interestAddPlaceholder: string;
+  interestAdd: string;
+  interestRemove: string;
   settingsTitle: string;
   settingsSub: string;
   language: string;
@@ -60,6 +64,10 @@ const EN: Dict = {
   explorePlaceholder: "Tell me something interesting about…  e.g. the Ottoman Empire",
   exploreHint: "Finds real, cited pieces on a topic you choose — only when you ask.",
   addInterest: "Add to my interests",
+  interestsLabel: "Topics you like",
+  interestAddPlaceholder: "Add a topic…",
+  interestAdd: "Add",
+  interestRemove: "Remove",
   settingsTitle: "Settings",
   settingsSub: "Yours, kept on this device only.",
   language: "Language",
@@ -114,6 +122,10 @@ const AR: Dict = {
   explorePlaceholder: "أخبرني بشيء مثير عن…  مثلاً: الدولة العثمانية",
   exploreHint: "يجلب لك معلومات حقيقية موثّقة عن موضوع تختاره — عند الطلب فقط.",
   addInterest: "أضِف إلى اهتماماتي",
+  interestsLabel: "مواضيع تعجبك",
+  interestAddPlaceholder: "أضِف موضوعًا…",
+  interestAdd: "إضافة",
+  interestRemove: "إزالة",
   settingsTitle: "الإعدادات",
   settingsSub: "خاصة بك، ومحفوظة على هذا الجهاز فقط.",
   language: "اللغة",

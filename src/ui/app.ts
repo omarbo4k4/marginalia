@@ -150,13 +150,33 @@ export async function mountApp(root: HTMLElement, deps: AppDeps): Promise<void> 
         }
         break;
       case "star":
-        if (current && !settings.interests.includes(current.genre)) {
-          settings.interests = [...settings.interests, current.genre];
-          deps.engine.addInterest(current.genre);
+        if (current && current.title.trim() && !settings.interests.includes(current.title.trim())) {
+          const term = current.title.trim();
+          settings.interests = [...settings.interests, term];
+          deps.engine.addInterest(term);
           persist();
           render();
         }
         break;
+      case "interest-add": {
+        const input = root.querySelector("#interest-input") as HTMLInputElement | null;
+        const v = input?.value.trim() ?? "";
+        if (v && !settings.interests.includes(v)) {
+          settings.interests = [...settings.interests, v];
+          persist();
+          render();
+        }
+        break;
+      }
+      case "interest-remove": {
+        const term = el?.getAttribute("data-interest");
+        if (term != null) {
+          settings.interests = settings.interests.filter((i) => i !== term);
+          persist();
+          render();
+        }
+        break;
+      }
       case "explore-toggle":
         root.querySelector("[data-explore]")?.classList.toggle("open");
         (root.querySelector("#explore-input") as HTMLElement | null)?.focus();
