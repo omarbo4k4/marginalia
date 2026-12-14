@@ -226,4 +226,42 @@ describe("mountApp", () => {
     for (let i = 0; i < 10; i++) (root.querySelector('[data-action="ai-cap-dec"]') as HTMLElement).click();
     expect(localStorageStore().getJSON<Settings>(K.settings, DEFAULT_SETTINGS).ai.dailyCap).toBe(0);
   });
+  test("ai-set-cli-path persists cliPath and re-detects with it", async () => {
+    const root = document.createElement("div");
+    const store = localStorageStore();
+    store.setJSON(K.settings, { ...DEFAULT_SETTINGS, ai: { ...DEFAULT_SETTINGS.ai, enabled: true, connection: "cli" } });
+    const calls: (string | undefined)[] = [];
+    let found = false;
+    const bridge = fakeBridge({ detect: async (p?: string) => (calls.push(p), found) });
+    await mountApp(root, { engine: fakeEngine(), store, bridge });
+    (root.querySelector('[data-action="settings"]') as HTMLElement).click();
+    await settle();
+    expect(root.querySelector(".ai-status.warn")).not.toBeNull();
+    found = true;
+    (root.querySelector("#ai-cli-path") as HTMLInputElement).value = "  /opt/claude  ";
+    (root.querySelector('[data-action="ai-set-cli-path"]') as HTMLElement).click();
+    await settle();
+    expect(localStorageStore().getJSON<Settings>(K.settings, DEFAULT_SETTINGS).ai.cliPath).toBe("/opt/claude");
+    expect(calls[calls.length - 1]).toBe("/opt/claude");
+    expect(root.querySelector(".ai-status.ok")).not.toBeNull();
+  });
+
+  test("ai-test-cli re-detects with the stored cliPath and updates status", async () => {
+    const root = document.createElement("div");
+    const store = localStorageStore();
+    store.setJSON(K.settings, { ...DEFAULT_SETTINGS, ai: { ...DEFAULT_SETTINGS.ai, enabled: true, connection: "cli", cliPath: "/stored/claude" } });
+    const calls: (string | undefined)[] = [];
+    let found = false;
+    const bridge = fakeBridge({ detect: async (p?: string) => (calls.push(p), found) });
+    await mountApp(root, { engine: fakeEngine(), store, bridge });
+    (root.querySelector('[data-action="settings"]') as HTMLElement).click();
+    await settle();
+    expect(root.querySelector(".ai-status.warn")).not.toBeNull();
+    found = true;
+    (root.querySelector('[data-action="ai-test-cli"]') as HTMLElement).click();
+    await settle();
+    expect(calls.length).toBeGreaterThanOrEqual(2);
+    expect(calls.every((c) => c === "/stored/claude")).toBe(true);
+    expect(root.querySelector(".ai-status.ok")).not.toBeNull();
+  });
 });

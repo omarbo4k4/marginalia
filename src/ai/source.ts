@@ -30,7 +30,7 @@ async function run(deps: AiDeps, lang: Lang, topic?: string): Promise<Piece[]> {
   let parsed: ReturnType<typeof parseCliResult>;
   try {
     parsed = s.ai.connection === "cli"
-      ? parseCliResult(await deps.bridge.askCli(prompt, s.ai.model))
+      ? parseCliResult(await deps.bridge.askCli(prompt, s.ai.model, s.ai.cliPath))
       : parseApiResult(await deps.bridge.askApi(prompt, s.ai.model));
   } catch {
     return [];

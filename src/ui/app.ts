@@ -62,7 +62,7 @@ export async function mountApp(root: HTMLElement, deps: AppDeps): Promise<void> 
     }
     root.innerHTML =
       buildCard(current, settings, s, now()) +
-      (showSettings ? buildSettings(settings, s, usageSummary(), apiKeyPresent) : "");
+      (showSettings ? buildSettings(settings, s, usageSummary(), apiKeyPresent, cliDetected) : "");
     // Only offer the CLI connection when a `claude` CLI was actually detected.
     if (showSettings && !cliDetected) {
       root.querySelector('[data-action="ai-connect-cli"]')?.remove();
@@ -80,7 +80,7 @@ export async function mountApp(root: HTMLElement, deps: AppDeps): Promise<void> 
   // Refresh connection state shown in settings: whether a `claude` CLI is
   // present and whether an API key is actually stored (I2/I4).
   function refreshConnectState(): void {
-    void bridge.detect().then(
+    void bridge.detect(settings.ai.cliPath).then(
       (found) => {
         cliDetected = found;
         if (showSettings) render();
@@ -184,6 +184,17 @@ export async function mountApp(root: HTMLElement, deps: AppDeps): Promise<void> 
         render();
         void loadDaily();
         break;
+      case "ai-test-cli":
+        void bridge.detect(settings.ai.cliPath).then((f) => { cliDetected = f; render(); }, () => {});
+        break;
+      case "ai-set-cli-path": {
+        const input = root.querySelector("#ai-cli-path") as HTMLInputElement | null;
+        const v = (input?.value ?? "").trim();
+        settings.ai = { ...settings.ai, cliPath: v || undefined };
+        persist();
+        void bridge.detect(settings.ai.cliPath).then((f) => { cliDetected = f; render(); }, () => {});
+        break;
+      }
       case "ai-connect-cli":
         settings.ai = { ...settings.ai, connection: "cli" };
         persist();
