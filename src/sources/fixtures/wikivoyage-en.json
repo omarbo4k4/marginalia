@@ -1,0 +1,6 @@
+{"batchcomplete":true,"query":{"pages":[
+{"pageid":1,"ns":0,"title":"Kyoto","index":1,"extract":"Kyoto is the former capital of Japan and a city of temples, gardens and geisha districts. It was spared bombing in World War II, so much of its old wooden architecture survives.","fullurl":"https://en.wikivoyage.org/wiki/Kyoto"},
+{"pageid":2,"ns":0,"title":"Faroe Islands","index":2,"extract":"The Faroe Islands are an archipelago of eighteen islands in the North Atlantic, known for steep green cliffs and sheep outnumbering people.","fullurl":"https://en.wikivoyage.org/wiki/Faroe_Islands"},
+{"pageid":3,"ns":0,"title":"Empty page","index":3,"extract":"","fullurl":"https://en.wikivoyage.org/wiki/Empty_page"},
+{"pageid":4,"ns":0,"title":"No extract field","index":4,"fullurl":"https://en.wikivoyage.org/wiki/No_extract_field"}
+]}}
