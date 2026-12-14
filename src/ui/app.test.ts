@@ -12,6 +12,7 @@ function fakeBridge(over: Partial<AiBridge> = {}): AiBridge & { keys: string[] }
     askCli: async () => "",
     askApi: async () => "",
     fetchUrlText: async () => "",
+    fetchUrlRaw: async () => "",
     keychainSet: async (k: string) => void keys.push(k),
     keychainHas: async () => false,
     keychainClear: async () => {},
