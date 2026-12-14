@@ -2,7 +2,8 @@ import { K, localStorageStore } from "./store/storage";
 import { Engine } from "./content/engine";
 import { explore } from "./content/explore";
 import { makeDispatchSearch, makeDispatchSource } from "./content/dispatch";
-import { fetchPieces, featuredUrl, mapFeatured, mapSearch, searchUrl } from "./sources/wikipedia";
+import { makeFreeSource } from "./content/freeSource";
+import { fetchPieces, mapSearch, searchUrl } from "./sources/wikipedia";
 import { tauriBridge } from "./ai/bridge";
 import { makeAiFetch, makeAiSearch } from "./ai/source";
 import { mountApp } from "./ui/app";
@@ -19,8 +20,7 @@ const getSettings = (): Settings => ({
 
 const freeEngine = new Engine({
   store,
-  fetchFeatured: (lang: Lang, date: Date) =>
-    fetchPieces(featuredUrl(lang, date), mapFeatured, lang),
+  fetchFeatured: makeFreeSource({ rawFetch: (u) => bridge.fetchUrlRaw(u) }),
   now,
   rng,
 });
