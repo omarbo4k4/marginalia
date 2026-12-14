@@ -368,6 +368,42 @@ body[dir="rtl"] { font-family: "IBM Plex Sans Arabic", system-ui, sans-serif; }
 .ai-reconnect { flex-basis: 100%; margin: 6px 0 0; font-style: italic; }
 /* Explore feedback while a (timeout-bounded) search is in flight. */
 [data-explore].searching .hint { font-style: italic; color: var(--red); }
+.ai-status {
+  margin: 10px 0 0;
+  padding-inline-start: 8px;
+  font-size: 12px;
+  border-inline-start: 2px solid var(--rule);
+}
+.ai-status.ok { color: var(--verify); border-inline-start-color: var(--verify); }
+.ai-status.warn { color: #8a5a12; border-inline-start-color: #b9791c; }
+#app[data-theme="dark"] .ai-status.warn { color: #e0b060; border-inline-start-color: #e0b060; }
+.ai-guide {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+  font-size: 12px;
+}
+.ai-guide a { color: var(--blue); }
+#app[data-theme="dark"] .ai-guide a { color: var(--ink); text-decoration: underline; }
+.ai-guide .desc { flex-basis: 100%; margin: 0; }
+.ai-guide .btn { border: 1px solid var(--rule); border-radius: 20px; padding: 4px 12px; }
+#ai-cli-path {
+  flex: 1 1 140px;
+  min-width: 0;
+  font: inherit;
+  font-size: 12.5px;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.4);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  padding: 6px 10px;
+}
+#app[data-theme="dark"] #ai-cli-path { background: rgba(0, 0, 0, 0.25); }
+#ai-cli-path::placeholder { color: #9a927d; font-style: italic; }
+.page[dir="rtl"] .ai-guide, .page[dir="rtl"] .ai-status { direction: rtl; text-align: right; }
+#ai-cli-path { direction: ltr; text-align: start; } /* paths stay LTR */
 .ai-usage {
   display: flex;
   align-items: baseline;

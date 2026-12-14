@@ -97,3 +97,30 @@ describe("buildSettings AI section", () => {
     expect(d.querySelector('[data-action="ai-disconnect"]')).not.toBeNull();
   });
 });
+
+describe("buildSettings usage + CLI status", () => {
+  test("usage shows searches only, no tokens/cost", () => {
+    const d = dom(buildSettings(DEFAULT_SETTINGS, s, { searches: 7, tokens: 1234, costUSD: 0.5 }));
+    const u = d.querySelector(".ai-usage")?.textContent ?? "";
+    expect(u).toContain(s.aiSearchesLabel);
+    expect(u).toContain("7");
+    expect(u).not.toContain(s.aiTokensLabel);
+    expect(u).not.toContain(s.aiEstCostLabel);
+    expect(u).not.toContain("1234");
+  });
+  test("cli + detected shows .ai-status.ok", () => {
+    const d = dom(buildSettings(withAi({ connection: "cli" }), s, undefined, undefined, true));
+    expect(d.querySelector(".ai-status.ok")?.textContent).toContain(s.aiConnected);
+    expect(d.querySelector(".ai-status.warn")).toBeNull();
+    expect(d.querySelector(".ai-guide")).toBeNull();
+  });
+  test("cli + not detected shows warn, guide, path field and buttons", () => {
+    const d = dom(buildSettings(withAi({ connection: "cli", cliPath: "/opt/claude" }), s, undefined, undefined, false));
+    expect(d.querySelector(".ai-status.warn")?.textContent).toContain(s.aiCliNotFound);
+    expect(d.querySelector(".ai-guide")).not.toBeNull();
+    expect((d.querySelector("#ai-cli-path") as HTMLInputElement).value).toBe("/opt/claude");
+    expect(d.querySelector('[data-action="ai-test-cli"]')).not.toBeNull();
+    expect(d.querySelector('[data-action="ai-set-cli-path"]')).not.toBeNull();
+    expect(d.querySelector('.ai-guide a[href="https://claude.com/claude-code"]')).not.toBeNull();
+  });
+});

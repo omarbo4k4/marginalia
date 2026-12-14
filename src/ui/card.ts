@@ -102,6 +102,7 @@ export function buildSettings(
   s: Dict,
   usage: { searches: number; tokens: number; costUSD: number } = { searches: 0, tokens: 0, costUSD: 0 },
   apiKeyPresent?: boolean,
+  cliDetected?: boolean,
 ): string {
   const ai = settings.ai;
   // Show the not-connected controls when there is no connection, or when the
@@ -109,13 +110,26 @@ export function buildSettings(
   // "API ✓" pill with no key would silently serve free forever (I2).
   const needsConnect =
     ai.connection === null || (ai.connection === "api" && apiKeyPresent === false);
+  const guide = `<div class="ai-guide">
+          <a href="https://claude.com/claude-code" target="_blank" rel="noopener">${esc(s.aiGuideInstall)}</a>
+          <p class="desc">${esc(s.aiGuidePath)}</p>
+          <button class="btn" data-action="ai-test-cli">${esc(s.aiTestCli)}</button>
+          <input id="ai-cli-path" type="text" placeholder="${esc(s.aiCliPathPlaceholder)}" value="${esc(ai.cliPath ?? "")}" />
+          <button class="btn" data-action="ai-set-cli-path">${esc(s.aiSetCliPath)}</button>
+        </div>`;
+  const cliStatus =
+    ai.connection !== "cli"
+      ? ""
+      : cliDetected === true
+        ? `<p class="ai-status ok">${esc(s.aiConnected)}</p>`
+        : `<p class="ai-status warn">${esc(s.aiCliNotFound)}</p>${guide}`;
   const connect = needsConnect
     ? `<div class="ai-connect">
           <button class="btn" data-action="ai-connect-cli">${esc(s.aiConnectCli)}</button>
           <input id="ai-key-input" type="password" placeholder="${esc(s.aiApiKeyPlaceholder)}" />
           <button class="btn" data-action="ai-connect-api">${esc(s.aiConnectApi)}</button>
           ${ai.connection === "api" ? `<p class="desc ai-reconnect">${esc(s.aiReconnectNote)}</p>` : ""}
-        </div>`
+        </div>${ai.connection === null ? guide : ""}`
     : `<div class="ai-connect"><span class="pill">${esc(ai.connection === "cli" ? s.aiConnectCli : s.aiConnectApi)} ✓</span><button class="btn ai-disconnect" data-action="ai-disconnect">${esc(s.aiDisconnect)}</button></div>`;
   const disclaimer = ai.connection === "cli" ? s.aiDisclaimerCli : s.aiDisclaimerApi;
   const aiSection = `<div class="row ai-section">
@@ -125,12 +139,11 @@ export function buildSettings(
         </div>
         <p class="desc">${esc(s.aiModeDesc)}</p>
         ${connect}
+        ${cliStatus}
         <p class="desc ai-disclaimer">${esc(disclaimer)}</p>
         <div class="ai-usage">
           <span class="lbl">${esc(s.aiUsageLabel)}</span>
           <span>${esc(s.aiSearchesLabel)}: ${esc(String(usage.searches))}</span>
-          <span>${esc(s.aiTokensLabel)}: ${esc(String(usage.tokens))}</span>
-          <span>${esc(s.aiEstCostLabel)}: $${esc(String(usage.costUSD))}</span>
         </div>
         <div class="ai-cap">
           <span class="lbl">${esc(s.aiCapLabel)}</span>
