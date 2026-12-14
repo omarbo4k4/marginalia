@@ -122,3 +122,15 @@ describe("buildSettings usage + CLI status", () => {
     expect(d.querySelector('.ai-guide a[href="https://claude.com/claude-code"]')).not.toBeNull();
   });
 });
+
+describe("buildCard art image", () => {
+  test("renders one img.art when imageUrl set", () => {
+    const d = dom(buildCard({ ...base, imageUrl: "https://i.org/a.jpg" }, DEFAULT_SETTINGS, s, now));
+    expect(d.querySelectorAll("img.art")).toHaveLength(1);
+    expect(d.querySelector("img.art")?.getAttribute("src")).toBe("https://i.org/a.jpg");
+  });
+  test("no img.art without imageUrl or with empty", () => {
+    expect(dom(buildCard(base, DEFAULT_SETTINGS, s, now)).querySelector("img.art")).toBeNull();
+    expect(dom(buildCard({ ...base, imageUrl: "" }, DEFAULT_SETTINGS, s, now)).querySelector("img.art")).toBeNull();
+  });
+});

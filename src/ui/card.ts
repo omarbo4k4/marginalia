@@ -44,6 +44,7 @@ export function buildCard(
       </div>
       <div class="scroll">
         <p class="greeting">${esc(s.greeting)}</p>
+        ${piece.imageUrl ? `<img class="art" src="${esc(piece.imageUrl)}" alt="" loading="lazy">` : ""}
         <p class="fact">${factHtml}</p>
         ${piece.quote ? `<p class="proof">“${esc(piece.quote)}”</p>` : ""}
         ${settings.ai.enabled && settings.ai.connection !== null && piece.origin !== "ai" ? `<p class="free-pick">${esc(s.aiFreePickNote)}</p>` : ""}

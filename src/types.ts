@@ -19,6 +19,8 @@ export interface Piece {
   origin?: "ai" | "free";
   /** Verbatim quote from the source backing an AI-written piece. */
   quote?: string;
+  /** Optional artwork image (e.g. from The Met); shown above the fact. */
+  imageUrl?: string;
 }
 
 export type AiModel = "sonnet" | "haiku";
